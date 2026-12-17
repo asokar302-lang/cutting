@@ -98,11 +98,11 @@ const money=n=>n?Math.round(n).toLocaleString('en-US'):'0';
 /* ألواح: قطع مستقيم كامل (guillotine) مع تدوير */
 function put(sh,p,k,rule){let b=null;
  sh.free.forEach((fr,i)=>{for(const r of[0,1]){const w=r?p.h:p.w,h=r?p.w:p.h;
-  if(w<=fr.w+1e-9&&h<=fr.h+1e-9){const sc=Math.min(fr.w-w,fr.h-h);if(!b||sc<b.sc)b={i,w,h,sc}}}});
+  if(w<=fr.w+1e-9&&h<=fr.h+1e-9){const dw=fr.w-w,dh=fr.h-h,md=(rule/5)|0,sc=md==0?Math.min(dw,dh):md==1?fr.w*fr.h-w*h:md==2?Math.max(dw,dh):(dw<1e-9||dh<1e-9?-1:0)*1e6+Math.min(dw,dh);if(!b||sc<b.sc)b={i,w,h,sc}}}});
  if(!b)return false;
  const fr=sh.free.splice(b.i,1)[0],cw=Math.min(b.w+k,fr.w),ch=Math.min(b.h+k,fr.h),W=fr.w-cw,H=fr.h-ch;
  sh.items.push({x:fr.x,y:fr.y,w:b.w,h:b.h});
- const hs=rule?W>H:W<H;
+ const sp=rule%5,hs=sp==0?W<H:sp==1?W>H:sp==2?true:sp==3?false:Math.random()<.5;
  const a=hs?{x:fr.x+cw,y:fr.y,w:W,h:ch}:{x:fr.x+cw,y:fr.y,w:W,h:fr.h};
  const c=hs?{x:fr.x,y:fr.y+ch,w:fr.w,h:H}:{x:fr.x,y:fr.y+ch,w:cw,h:H};
  [a,c].forEach(q=>{if(q.w>1e-6&&q.h>1e-6)sh.free.push(q)});return true}
@@ -122,7 +122,7 @@ function sheetwise(parts,st,k,T){
   for(let t=0;t<T;t++){const ps=rem.slice().sort(so[t%4]);
    if(t>3)for(let i=0;i<ps.length;i++)if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}
    const sh={W:c.w,H:c.h,p:c.p,free:[{x:0,y:0,w:c.w,h:c.h}],items:[]},used=new Set();let u=0;
-   ps.forEach(q=>{if(put(sh,q,k,t%2)){used.add(q);u+=q.w*q.h}});
+   ps.forEach(q=>{if(put(sh,q,k,t%20)){used.add(q);u+=q.w*q.h}});
    if(u>bu){bu=u;bS=sh;bi=used}}
   sheets.push(bS);for(let i=rem.length-1;i>=0;i--)if(bi.has(rem[i]))rem.splice(i,1)}
  return{sheets,un}}
@@ -130,7 +130,7 @@ function repk(pcs,cnt,W,H,p,k,T,so){
  for(let t=0;t<T;t++){const ps=pcs.slice().sort(so[t%4]);
   if(t>3)for(let i=0;i<ps.length;i++)if(Math.random()<.3){const j=Math.min(ps.length-1,i+1+(Math.random()*4|0));[ps[i],ps[j]]=[ps[j],ps[i]]}
   const sh=[];for(let i=0;i<cnt;i++)sh.push({W,H,p,free:[{x:0,y:0,w:W,h:H}],items:[]});
-  if(ps.every(q=>sh.some(x=>put(x,q,k,t%2))))return sh}
+  if(ps.every(q=>sh.some(x=>put(x,q,k,t%20))))return sh}
  return null}
 function improve(sheets,k){
  const so=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w],ar=sh=>sh.items.reduce((t,i)=>t+i.w*i.h,0),t0=performance.now();let imp=true;
@@ -145,10 +145,10 @@ function runBoards(){
  const o=$('#o1');
  if(!parts.length||!st.length){o.innerHTML='<div class="warn">أدخل قطعة واحدة على الأقل ولوحًا واحدًا على الأقل.</div>';return}
  const so=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w];
- let best=null,bs=1e30;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e3-big(r);if(sc<bs){best=r;bs=sc}};
+ let best=null,bs=1e30;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const mu0=parseFloat($('#mu').value)||0,scr=r=>r.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)<mu0).reduce((a,q)=>a+q.w*q.h,0),0),sco=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6+scr(r)*10-big(r)/100;const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc}};
  for(const s of so)for(const rule of[0,1])tryit(parts.slice().sort(s),rule);
- while(performance.now()-t0<700&&it++<4000){const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,it%2)}
- const rb=sheetwise(parts,st,k,250);{const sc=rb.un.length*1e15+rb.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e3-big(rb);if(sc<bs){best=rb;bs=sc}}
+ while(performance.now()-t0<700&&it++<4000){const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,Math.random()*20|0)}
+ const rb=sheetwise(parts,st,k,250);{const sc=sco(rb);if(sc<bs){best=rb;bs=sc}}
  if(st.length==1&&!best.un.length)best.sheets=improve(best.sheets,k);
  const used=best.sheets.reduce((t,s)=>t+s.items.reduce((a,i)=>a+i.w*i.h,0),0),tot=best.sheets.reduce((t,s)=>t+s.W*s.H,0),cost=best.sheets.reduce((t,s)=>t+s.p,0),mu=parseFloat($('#mu').value)||0,re=best.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),0);
  const hue={};let hi=0;
