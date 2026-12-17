@@ -112,6 +112,33 @@ function run(ps,st,k,rule){const left=st.map(s=>({...s})),sheets=[],un=[];
    if(c){c.n--;const sh={W:c.w,H:c.h,p:c.p,free:[{x:0,y:0,w:c.w,h:c.h}],items:[]};sheets.push(sh);put(sh,p,k,rule);ok=true}}
   if(!ok)un.push(p)}
  return{sheets,un}}
+function sheetwise(parts,st,k,T){
+ const left=st.map(s=>({...s})),rem=parts.slice().sort((a,b)=>b.w*b.h-a.w*a.h),sheets=[],un=[];
+ const so=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w];
+ while(rem.length){const p=rem[0];
+  const c=left.filter(s=>s.n>0&&((p.w<=s.w&&p.h<=s.h)||(p.h<=s.w&&p.w<=s.h))).sort((a,b)=>a.w*a.h-b.w*b.h)[0];
+  if(!c){un.push(rem.shift());continue}
+  c.n--;let bS=null,bu=-1,bi=null;
+  for(let t=0;t<T;t++){const ps=rem.slice().sort(so[t%4]);
+   if(t>3)for(let i=0;i<ps.length;i++)if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}
+   const sh={W:c.w,H:c.h,p:c.p,free:[{x:0,y:0,w:c.w,h:c.h}],items:[]},used=new Set();let u=0;
+   ps.forEach(q=>{if(put(sh,q,k,t%2)){used.add(q);u+=q.w*q.h}});
+   if(u>bu){bu=u;bS=sh;bi=used}}
+  sheets.push(bS);for(let i=rem.length-1;i>=0;i--)if(bi.has(rem[i]))rem.splice(i,1)}
+ return{sheets,un}}
+function repk(pcs,cnt,W,H,p,k,T,so){
+ for(let t=0;t<T;t++){const ps=pcs.slice().sort(so[t%4]);
+  if(t>3)for(let i=0;i<ps.length;i++)if(Math.random()<.3){const j=Math.min(ps.length-1,i+1+(Math.random()*4|0));[ps[i],ps[j]]=[ps[j],ps[i]]}
+  const sh=[];for(let i=0;i<cnt;i++)sh.push({W,H,p,free:[{x:0,y:0,w:W,h:H}],items:[]});
+  if(ps.every(q=>sh.some(x=>put(x,q,k,t%2))))return sh}
+ return null}
+function improve(sheets,k){
+ const so=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w],ar=sh=>sh.items.reduce((t,i)=>t+i.w*i.h,0),t0=performance.now();let imp=true;
+ while(imp&&performance.now()-t0<1500){imp=false;const idx=sheets.map((x,i)=>i).sort((i,j)=>ar(sheets[i])-ar(sheets[j]));
+  for(const m of[2,3,4,5]){if(m>sheets.length)break;const pick=idx.slice(0,m),pcs=[];pick.forEach(i=>sheets[i].items.forEach(it=>pcs.push({w:it.w,h:it.h})));
+   const r=repk(pcs,m-1,sheets[0].W,sheets[0].H,sheets[0].p,k,500,so);
+   if(r){sheets=sheets.filter((x,i)=>!pick.includes(i)).concat(r);imp=true;break}}}
+ return sheets}
 function runBoards(){
  const k=K(),parts=[];read('bp').forEach(([w,h,q])=>{if(w>0&&h>0)for(let i=0;i<Math.max(1,q);i++)parts.push({w,h})});
  const st=read('bs').filter(s=>s[0]>0&&s[1]>0).map(([w,h,n,p])=>({w,h,n:n||999,p}));
@@ -121,11 +148,15 @@ function runBoards(){
  let best=null,bs=1e30;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e3-big(r);if(sc<bs){best=r;bs=sc}};
  for(const s of so)for(const rule of[0,1])tryit(parts.slice().sort(s),rule);
  while(performance.now()-t0<700&&it++<4000){const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,it%2)}
+ const rb=sheetwise(parts,st,k,250);{const sc=rb.un.length*1e15+rb.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e3-big(rb);if(sc<bs){best=rb;bs=sc}}
+ if(st.length==1&&!best.un.length)best.sheets=improve(best.sheets,k);
  const used=best.sheets.reduce((t,s)=>t+s.items.reduce((a,i)=>a+i.w*i.h,0),0),tot=best.sheets.reduce((t,s)=>t+s.W*s.H,0),cost=best.sheets.reduce((t,s)=>t+s.p,0),mu=parseFloat($('#mu').value)||0,re=best.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),0);
  const hue={};let hi=0;
  let h='';
  if(best.un.length)h+=`<div class="warn">${best.un.length} قطعة لم تدخل في أي لوح متاح: ${best.un.map(p=>f(p.w)+'×'+f(p.h)).join('، ')}</div>`;
  h+=`<div class="sum"><div><b>${best.sheets.length}</b><span>عدد الألواح</span></div><div><b>${tot?f((1-(used+re)/tot)*100):0}%</b><span>الهدر الفعلي</span></div><div><b>${tot?f(re/tot*100):0}%</b><span>باقي قابل للاستخدام</span></div><div><b>${money(cost)}</b><span>إجمالي التكلفة</span></div></div>`;
+ const pa=parts.reduce((t,p)=>t+p.w*p.h,0),mx=Math.max(...st.map(s=>s.w*s.h)),lb=Math.ceil(pa/mx-1e-9);
+ h+=`<p class="note">أقل عدد ألواح ممكن نظريًا (حسب المساحة فقط): ${lb}</p>`;
  best.sheets.forEach((s,n)=>{
   const su=s.items.reduce((a,i)=>a+i.w*i.h,0),sr=s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),m=Math.max(s.W,s.H)/200;
   h+=`<div class="cap">اللوح ${n+1}: ${f(s.W)}×${f(s.H)} — هدر فعلي ${f((1-(su+sr)/(s.W*s.H))*100)}%</div><svg viewBox="-2 -2 ${s.W+4} ${s.H+4}"><rect width="${s.W}" height="${s.H}" fill="var(--waste)" stroke="var(--ln)" stroke-width="${m}"/>`;
