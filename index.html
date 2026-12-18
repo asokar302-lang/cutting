@@ -7,56 +7,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f4;--card:#fff;--tx:#17212b;--mut:#5d6b78;--ac:#0b5fa5;--bd:#cfd8e0;--waste:#dfe5ea;--ln:#17212b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--card:#18222b;--tx:#e6edf3;--mut:#93a4b3;--ac:#59a8ec;--bd:#2c3a47;--waste:#24313c;--ln:#e6edf3}}
-:root[data-theme="dark"]{--bg:#10171d;--card:#18222b;--tx:#e6edf3;--mut:#93a4b3;--ac:#59a8ec;--bd:#2c3a47;--waste:#24313c;--ln:#e6edf3}
+:root{--bg:#eef2f5;--card:#fff;--tx:#16222c;--mut:#62717e;--ac:#0e7c86;--ac2:#0a5c64;--bd:#d6dee5;--waste:#e9eef2;--hatch:#c3ced7;--ln:#1f2d38;--dim:#c0392b;--sh:0 2px 10px rgba(22,34,44,.07);--r:14px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151b;--card:#17212a;--tx:#e8eef3;--mut:#93a3b0;--ac:#38b2bd;--ac2:#2a9aa5;--bd:#2a3844;--waste:#1d2832;--hatch:#2e3d4a;--ln:#d5dee6;--dim:#ff8a7a;--sh:0 2px 12px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0e151b;--card:#17212a;--tx:#e8eef3;--mut:#93a3b0;--ac:#38b2bd;--ac2:#2a9aa5;--bd:#2a3844;--waste:#1d2832;--hatch:#2e3d4a;--ln:#d5dee6;--dim:#ff8a7a;--sh:0 2px 12px rgba(0,0,0,.35)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,"Segoe UI",sans-serif;line-height:1.6}
-main{max-width:860px;margin:0 auto;padding:14px}
-h1{font-size:1.35rem;margin:6px 0 12px}
-h2{font-size:1.05rem;margin:0 0 8px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font:600 1rem Cairo,Tahoma,sans-serif;cursor:pointer}
-.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,"Segoe UI",sans-serif;line-height:1.6;font-variant-numeric:tabular-nums}
+.top{display:flex;align-items:center;gap:12px;padding:16px 16px 18px;background:linear-gradient(135deg,#12303d,#1d6a7a);color:#fff;border-radius:0 0 24px 24px;margin-bottom:14px;box-shadow:var(--sh)}
+.logo{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:1.7rem;flex:none}
+.top h1{margin:0;font-size:1.3rem;line-height:1.3}.top p{margin:0;font-size:.82rem;opacity:.85}.top .note{color:#cfe8ee}
+main{max-width:860px;margin:0 auto;padding:0 14px 20px}
+h2{font-size:1.02rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.tabs button{flex:1;padding:10px;border:0;background:none;color:var(--mut);border-radius:10px;font:700 1rem Cairo,Tahoma,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff}
 .set{display:flex;gap:12px;flex-wrap:wrap}
-.set label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mut);gap:2px;max-width:150px}
-input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px;width:100%;min-width:0}
-.set input,.set select{width:110px}
-table{width:100%;border-collapse:collapse}
-th{font-size:.8rem;color:var(--mut);text-align:right;font-weight:600;padding:2px 4px}
-td{padding:3px}
-td:last-child{width:34px}
-.x{border:0;background:none;color:#c0392b;font-size:1.3rem;cursor:pointer}
-.add{border:1px dashed var(--ac);background:none;color:var(--ac);border-radius:6px;padding:6px 12px;font:600 .9rem Cairo,Tahoma,sans-serif;cursor:pointer;margin-top:6px}
-.go{width:100%;padding:13px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:700 1.1rem Cairo,Tahoma,sans-serif;cursor:pointer}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
-.sum div{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
-.sum b{display:block;font-size:1.25rem}
+.set label{display:flex;flex-direction:column;font-size:.82rem;color:var(--mut);gap:3px;max-width:150px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px;border-color:transparent}
+.set input,.set select{width:115px}
+table{width:100%;border-collapse:separate;border-spacing:0 2px}
+th{font-size:.78rem;color:var(--mut);text-align:right;font-weight:600;padding:2px 4px}
+td{padding:2px 3px}
+td:last-child{width:36px}
+.x{border:0;background:none;color:#c0392b;font-size:1.4rem;cursor:pointer;border-radius:50%;width:32px;height:32px}
+.add{border:1.5px dashed var(--ac);background:none;color:var(--ac);border-radius:10px;padding:7px 14px;font:700 .9rem Cairo,Tahoma,sans-serif;cursor:pointer;margin-top:8px}
+.go{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font:700 1.1rem Cairo,Tahoma,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(14,124,134,.35)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.sum div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;box-shadow:var(--sh);border-inline-start:4px solid var(--ac)}
+.sum div:nth-child(2){border-inline-start-color:#e0a100}.sum div:nth-child(3){border-inline-start-color:#2f9e62}
+.sum b{display:block;font-size:1.5rem;line-height:1.2}
 .sum span{font-size:.8rem;color:var(--mut)}
-.warn{background:#fdecea;color:#8a1c12;border-radius:8px;padding:8px 10px;margin-bottom:10px}
-.cap{font-size:.85rem;color:var(--mut);margin:10px 0 4px}
+.warn{background:#fdecea;color:#8a1c12;border-radius:10px;padding:9px 12px;margin-bottom:10px}
+.sheet{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px;margin-bottom:14px;box-shadow:var(--sh)}
+.shead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.shead b{font-size:1rem}.shead span{color:var(--mut);font-size:.9rem;direction:ltr}
+.shead em{margin-inline-start:auto;font-style:normal;font-size:.8rem;font-weight:700;background:var(--waste);padding:2px 10px;border-radius:99px}
+.bar{height:6px;border-radius:4px;background:var(--waste);overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),#6cc5a1)}
 svg{width:100%;height:auto;display:block;direction:ltr}
 .note{font-size:.8rem;color:var(--mut)}
 .hide{display:none}
-#gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}#gate[hidden]{display:none}.gbox{max-width:420px;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:7px;width:100%;direction:ltr;margin-bottom:10px}
+#gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}#gate[hidden]{display:none}.gbox{max-width:420px;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:var(--sh)}textarea{direction:ltr;margin-bottom:10px}
+
+.top{position:sticky;top:0;z-index:6;margin-bottom:12px}
+.gear{margin-inline-start:auto;width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.3rem;cursor:pointer}
+main{padding-bottom:150px}
+.tabs{position:fixed;bottom:0;inset-inline:0;z-index:7;margin:0;border-radius:18px 18px 0 0;border:0;border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));gap:8px;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:.85rem;padding:6px;line-height:1.3}
+.tabs button i{font-style:normal;font-size:1.25rem}
+.tabs button.on{background:none;color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+.go{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));inset-inline-start:16px;width:auto;padding:14px 24px;border-radius:32px;z-index:8;font-size:1.05rem}
+.go::before{content:"▶  "}
+.sheet svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.gbox .go{position:static;width:100%;padding:13px;border-radius:14px;box-shadow:0 4px 14px rgba(14,124,134,.35)}.gbox .go::before{content:none}
+#o1,#o2{scroll-margin-top:92px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b5fa5">
+<meta name="theme-color" content="#12303d">
 <link rel="icon" href="icon.png">
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
+<header class="top"><div class="logo">▦</div><div><h1>محسّن التقطيع</h1><p>وزّع القطع بأقل هدر</p></div><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
-<h1>محسّن التقطيع</h1>
-<div class="tabs"><button id="tb1" class="on" onclick="tab(1)">ألواح</button><button id="tb2" onclick="tab(2)">أعواد</button></div>
+<div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
-<div class="card"><div class="set">
+<div class="card hide" id="settings"><div class="set">
 <label>وحدة القياس<select id="unit" onchange="document.querySelectorAll('.u').forEach(e=>e.textContent=this.value)"><option>سم</option><option>مم</option></select></label>
 <label>سمك الشفرة (الفاقد في كل قطعة)<input id="kerf" type="number" inputmode="decimal" step="any" value="0.3"></label>
 <label>عدد الأرقام بعد الفاصلة<select id="dec"><option>0</option><option selected>1</option><option>2</option></select></label>
-<label>أقل باقي يصلح تستخدمه تاني (الأصغر منه هدر)<input id="mu" type="number" inputmode="decimal" step="any" value="20"></label>
+
 </div></div>
 
 <section id="p1">
@@ -139,33 +162,36 @@ function improve(sheets,k){
    const r=repk(pcs,m-1,sheets[0].W,sheets[0].H,sheets[0].p,k,500,so);
    if(r){sheets=sheets.filter((x,i)=>!pick.includes(i)).concat(r);imp=true;break}}}
  return sheets}
+const PAL=['#e0736b','#e3c15c','#8fd45f','#5fc3dc','#c58be0','#f09a52','#5fd0a2','#7d9be8','#e68fb7','#b5c94a'];
 function runBoards(){
  const k=K(),parts=[];read('bp').forEach(([w,h,q])=>{if(w>0&&h>0)for(let i=0;i<Math.max(1,q);i++)parts.push({w,h})});
  const st=read('bs').filter(s=>s[0]>0&&s[1]>0).map(([w,h,n,p])=>({w,h,n:n||999,p}));
  const o=$('#o1');
  if(!parts.length||!st.length){o.innerHTML='<div class="warn">أدخل قطعة واحدة على الأقل ولوحًا واحدًا على الأقل.</div>';return}
  const so=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w];
- let best=null,bs=1e30;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const mu0=parseFloat($('#mu').value)||0,scr=r=>r.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)<mu0).reduce((a,q)=>a+q.w*q.h,0),0),sco=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6+scr(r)*10-big(r)/100;const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc}};
+ let best=null,bs=1e30;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const mu0=1e9,scr=r=>r.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)<mu0).reduce((a,q)=>a+q.w*q.h,0),0),sco=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6+-r.sheets.reduce((t,s)=>t+Math.pow(s.items.reduce((a,i)=>a+i.w*i.h,0),2),0)/1e4;const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc}};
  for(const s of so)for(const rule of[0,1])tryit(parts.slice().sort(s),rule);
  while(performance.now()-t0<700&&it++<4000){const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,Math.random()*20|0)}
  const rb=sheetwise(parts,st,k,250);{const sc=sco(rb);if(sc<bs){best=rb;bs=sc}}
  if(st.length==1&&!best.un.length)best.sheets=improve(best.sheets,k);
- const used=best.sheets.reduce((t,s)=>t+s.items.reduce((a,i)=>a+i.w*i.h,0),0),tot=best.sheets.reduce((t,s)=>t+s.W*s.H,0),cost=best.sheets.reduce((t,s)=>t+s.p,0),mu=parseFloat($('#mu').value)||0,re=best.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),0);
+ const used=best.sheets.reduce((t,s)=>t+s.items.reduce((a,i)=>a+i.w*i.h,0),0),tot=best.sheets.reduce((t,s)=>t+s.W*s.H,0),cost=best.sheets.reduce((t,s)=>t+s.p,0),mu=1e9,re=best.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),0);
  const hue={};let hi=0;
  let h='';
  if(best.un.length)h+=`<div class="warn">${best.un.length} قطعة لم تدخل في أي لوح متاح: ${best.un.map(p=>f(p.w)+'×'+f(p.h)).join('، ')}</div>`;
- h+=`<div class="sum"><div><b>${best.sheets.length}</b><span>عدد الألواح</span></div><div><b>${tot?f((1-(used+re)/tot)*100):0}%</b><span>الهدر الفعلي</span></div><div><b>${tot?f(re/tot*100):0}%</b><span>باقي قابل للاستخدام</span></div><div><b>${money(cost)}</b><span>إجمالي التكلفة</span></div></div>`;
+ h+=`<div class="sum"><div><b>${best.sheets.length}</b><span>عدد الألواح</span></div><div><b>${tot?f((1-used/tot)*100):0}%</b><span>نسبة الهدر</span></div><div><b>${money(cost)}</b><span>إجمالي التكلفة</span></div></div>`;
  const pa=parts.reduce((t,p)=>t+p.w*p.h,0),mx=Math.max(...st.map(s=>s.w*s.h)),lb=Math.ceil(pa/mx-1e-9);
- h+=`<p class="note">أقل عدد ألواح ممكن نظريًا (حسب المساحة فقط): ${lb}</p>`;
+ h+=`<p class="note">أقل عدد ألواح ممكن نظريًا (حسب المساحة فقط): ${lb}<br>المساحة المستخدمة: ${f(used)} — الهدر: ${f(tot-used)}</p>`;
  best.sheets.forEach((s,n)=>{
   const su=s.items.reduce((a,i)=>a+i.w*i.h,0),sr=s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),m=Math.max(s.W,s.H)/200;
-  h+=`<div class="cap">اللوح ${n+1}: ${f(s.W)}×${f(s.H)} — هدر فعلي ${f((1-(su+sr)/(s.W*s.H))*100)}%</div><svg viewBox="-2 -2 ${s.W+4} ${s.H+4}"><rect width="${s.W}" height="${s.H}" fill="var(--waste)" stroke="var(--ln)" stroke-width="${m}"/>`;
-  s.free.filter(q=>Math.min(q.w,q.h)>=mu).forEach(q=>{h+=`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="rgba(80,170,110,.35)"/>`});s.items.forEach(i=>{const key=Math.min(i.w,i.h)+'x'+Math.max(i.w,i.h);if(!(key in hue))hue[key]=(hi++*47)%360;
-   const t=f(i.w)+'×'+f(i.h),fs=Math.min(i.h*.35,i.w/(t.length*.6));
-   h+=`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="hsl(${hue[key]} 55% 62%)" stroke="var(--ln)" stroke-width="${m*.6}"/>`;
-   if(fs>s.W*.012)h+=`<text x="${i.x+i.w/2}" y="${i.y+i.h/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#111">${t}</text>`});
-  h+='</svg>'});
- o.innerHTML=h}
+  const pct=(1-su/(s.W*s.H))*100;
+  h+=`<div class="sheet"><div class="shead"><b>لوح ${n+1}</b><span>${f(s.W)} × ${f(s.H)}</span><em>هدر ${f(pct)}%</em></div><div class="bar"><i style="width:${100-pct}%"></i></div><svg viewBox="${-m*9} ${-m*9} ${s.W+m*13} ${s.H+m*13}"><defs><pattern id="hz${n}" width="${m*5}" height="${m*5}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${m*5}" height="${m*5}" fill="var(--waste)"/><line x1="0" y1="0" x2="0" y2="${m*5}" stroke="var(--hatch)" stroke-width="${m*1.1}"/></pattern></defs><rect width="${s.W}" height="${s.H}" fill="url(#hz${n})" stroke="var(--ln)" stroke-width="${m*1.2}"/>`;
+  s.items.forEach(i=>{const key=Math.min(i.w,i.h)+'x'+Math.max(i.w,i.h);if(!(key in hue))hue[key]=PAL[hi++%PAL.length];
+   const t=f(i.w)+'×'+f(i.h),vt=i.h>i.w*1.6,Lw=vt?i.h:i.w,Th=vt?i.w:i.h,fs=Math.min(Th*.42,Lw/(t.length*.78)),cx=i.x+i.w/2,cy=i.y+i.h/2;
+   h+=`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="${hue[key]}" stroke="var(--ln)" stroke-opacity=".6" stroke-width="${m*.5}"/>`;
+   if(fs>s.W*.011)h+=`<text x="${cx}" y="${cy}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="600"${vt?` transform="rotate(-90 ${cx} ${cy})"`:''}>${t}</text>`});
+  h+=`<text x="${s.W/2}" y="${-m*3}" font-size="${m*6}" text-anchor="middle" fill="var(--dim)">${f(s.W)}</text><text transform="translate(${-m*3} ${s.H/2}) rotate(-90)" font-size="${m*6}" text-anchor="middle" fill="var(--dim)">${f(s.H)}</text></svg></div>`;
+  });
+ o.innerHTML=h;o.scrollIntoView({behavior:"smooth",block:"start"})}
 
 /* أعواد: ترتيب تنازلي + أفضل ملاءمة */
 function runBars(){
@@ -190,25 +216,21 @@ function runBars(){
   
   
   
- const tot=bars.reduce((t,b)=>t+b.L,0),pc=bars.reduce((t,b)=>t+b.items.reduce((a,i)=>a+i.L,0),0),cost=bars.reduce((t,b)=>t+b.p,0),mu=parseFloat($('#mu').value)||0,re=bars.reduce((t,b)=>t+(b.L-b.used>=mu?b.L-b.used:0),0);
+ const tot=bars.reduce((t,b)=>t+b.L,0),pc=bars.reduce((t,b)=>t+b.items.reduce((a,i)=>a+i.L,0),0),cost=bars.reduce((t,b)=>t+b.p,0),mu=1e9,re=bars.reduce((t,b)=>t+(b.L-b.used>=mu?b.L-b.used:0),0);
  let h='';
  if(un.length)h+=`<div class="warn">${un.length} قطعة أطول من أي عود متاح: ${un.map(p=>f(p.L)).join('، ')}</div>`;
- h+=`<div class="sum"><div><b>${bars.length}</b><span>عدد الأعواد</span></div><div><b>${tot?f((1-(pc+re)/tot)*100):0}%</b><span>الهدر الفعلي</span></div><div><b>${tot?f(re/tot*100):0}%</b><span>باقي قابل للاستخدام</span></div><div><b>${money(cost)}</b><span>إجمالي التكلفة</span></div></div>`;
+ h+=`<div class="sum"><div><b>${bars.length}</b><span>عدد الأعواد</span></div><div><b>${tot?f((1-pc/tot)*100):0}%</b><span>نسبة الهدر</span></div><div><b>${money(cost)}</b><span>إجمالي التكلفة</span></div></div>`;
  bars.forEach((b,n)=>{
   const bp=b.items.reduce((a,i)=>a+i.L,0),sl=b.L*.012;
-  h+=`<div class="cap">العود ${n+1}: ${f(b.L)} — متبقي ${f(b.L-b.used)}</div><svg viewBox="-2 -2 ${b.L+4} ${b.L*.07+4}"><rect width="${b.L}" height="${b.L*.07}" fill="var(--waste)" stroke="var(--ln)" stroke-width="${b.L*.002}"/>`;
-  b.items.forEach((i,j)=>{const H=b.L*.07,x=i.x,r=i.ra==45?sl*2.2:0,l=i.la==45?sl*2.2:0;
-   const pts=`${x+l},0 ${x+i.L},0 ${x+i.L-r},${H} ${x},${H}`;
-   const t=f(i.L),fs=Math.min(H*.45,i.L/(t.length*.7));
-   h+=`<polygon points="${pts}" fill="hsl(${(j*53)%360} 55% 62%)" stroke="var(--ln)" stroke-width="${b.L*.002}"/>`;
-   if(fs>b.L*.008)h+=`<text x="${x+i.L/2}" y="${H/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#111">${t}</text>`});
-  h+='</svg>'});
- o.innerHTML=h}
+  h+=`<div class="sheet"><div class="shead"><b>عود ${n+1}</b><span>${f(b.L)}</span><em>متبقي ${f(b.L-b.used)}</em></div><div class="bar"><i style="width:${bp/b.L*100}%"></i></div><svg viewBox="-3 -3 ${b.L+6} ${b.L*.09+6}"><defs><pattern id="hb${n}" width="${b.L*.012}" height="${b.L*.012}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${b.L*.012}" height="${b.L*.012}" fill="var(--waste)"/><line x1="0" y1="0" x2="0" y2="${b.L*.012}" stroke="var(--hatch)" stroke-width="${b.L*.003}"/></pattern></defs><rect width="${b.L}" height="${b.L*.09}" fill="url(#hb${n})" stroke="var(--ln)" stroke-width="${b.L*.002}"/>`;
+  b.items.forEach((i,j)=>{const H=b.L*.09,x=i.x,t=f(i.L),fs=Math.min(H*.45,i.L/(t.length*.7));
+   h+=`<rect x="${x}" y="0" width="${i.L}" height="${H}" fill="${PAL[j%PAL.length]}" stroke="var(--ln)" stroke-opacity=".6" stroke-width="${b.L*.002}"/>`;
+   if(fs>b.L*.008)h+=`<text x="${x+i.L/2}" y="${H/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="600">${t}</text>`});
+  h+='</svg></div>';
+  });
+ o.innerHTML=h;o.scrollIntoView({behavior:"smooth",block:"start"})}
 
-[[145,75,1],[75,42.5,2],[195,45,1],[45,42.5,2],[40,40,5]].forEach(r=>addRow('bp','nnn',r));
-addRow('bs','nnnn',[366,183,0,0]);
-[[120,4],[80,4],[55,2]].forEach(r=>addRow('rp','nn',r));
-addRow('rs','nnn',[600,0,0]);
+for(let i=0;i<8;i++)addRow('bp','nnn',[]);for(let i=0;i<2;i++)addRow('bs','nnnn',[]);for(let i=0;i<8;i++)addRow('rp','nn',[]);for(let i=0;i<2;i++)addRow('rs','nnn',[]);
 const PUB={"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"ig7hnj50WsA3Gt8-gMcp3tLyL2cZ4DVMbk8A6Sfh7So","y":"-BG7plFvIU_pbf6TYdQR76_FPwu2FIxQsEB7THicFK4"};
 (async()=>{if(!PUB)return;
  const g=$('#gate'),m=document.querySelector('main'),er=$('#gerr'),b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
