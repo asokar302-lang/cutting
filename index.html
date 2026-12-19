@@ -163,18 +163,47 @@ function improve(sheets,k){
    const r=repk(pcs,m-1,sheets[0].W,sheets[0].H,sheets[0].p,k,500,so);
    if(r){sheets=sheets.filter((x,i)=>!pick.includes(i)).concat(r);imp=true;break}}}
  return sheets}
+function shelfPack(parts,st,k,mode){
+ const E=1e-9,left=st.map(x=>({...x})),sheets=[],un=[];
+ const ps=parts.map(p=>{const a=Math.max(p.w,p.h),b=Math.min(p.w,p.h);return mode?{w:b,h:a}:{w:a,h:b}}).sort((p,q)=>q.h-p.h||q.w-p.w);
+ const place=(sh,p)=>{
+  for(const sf of sh.sf){if(p.h<=sf.h+E&&sf.x+p.w<=sh.W+E){sh.items.push({x:sf.x,y:sf.y,w:p.w,h:p.h,s:sf});sf.x+=p.w+k;return true}}
+  if(sh.y+p.h<=sh.H+E){const sf={y:sh.y,h:p.h,x:p.w+k};sh.sf.push(sf);sh.y+=p.h+k;sh.items.push({x:0,y:sf.y,w:p.w,h:p.h,s:sf});return true}
+  return false};
+ const fit=(x,q)=>x.n>0&&q.w<=x.w+E&&q.h<=x.h+E,sm=(a,b)=>a.w*a.h-b.w*b.h;
+ for(const p of ps){
+  if(sheets.some(sh=>place(sh,p)))continue;
+  let q=p,c=left.filter(x=>fit(x,q)).sort(sm)[0];
+  if(!c){q={w:p.h,h:p.w};c=left.filter(x=>fit(x,q)).sort(sm)[0]}
+  if(!c){un.push(p);continue}
+  c.n--;const sh={W:c.w,H:c.h,p:c.p,sf:[],y:0,items:[],free:[],nc:0,cl:0};sheets.push(sh);place(sh,q)}
+ sheets.forEach(sh=>{
+  sh.sf.forEach(sf=>{const its=sh.items.filter(i=>i.s===sf),ex=its.reduce((m,i)=>Math.max(m,i.x+i.w),0);
+   if(sh.W-ex>E)sh.free.push({x:ex,y:sf.y,w:sh.W-ex,h:sf.h});
+   if(sf.y+sf.h<sh.H-E){sh.nc++;sh.cl+=sh.W}
+   its.forEach(i=>{if(sf.h-i.h>E){sh.free.push({x:i.x,y:i.y+i.h,w:i.w,h:sf.h-i.h});sh.nc++;sh.cl+=i.w}if(i.x+i.w<sh.W-E){sh.nc++;sh.cl+=sf.h}})});
+  const l=sh.sf[sh.sf.length-1],ye=l.y+l.h;if(sh.H-ye>E)sh.free.push({x:0,y:ye,w:sh.W,h:sh.H-ye})});
+ return{sheets,un}}
 const PAL=['#e0736b','#e3c15c','#8fd45f','#5fc3dc','#c58be0','#f09a52','#5fd0a2','#7d9be8','#e68fb7','#b5c94a'];
+function mergeFree(fr){let a=fr.map(q=>({...q})),ch=true;
+ while(ch){ch=false;
+  for(let i=0;i<a.length&&!ch;i++)for(let j=i+1;j<a.length&&!ch;j++){const p=a[i],q=a[j],e=1e-6;
+   if(Math.abs(p.y-q.y)<e&&Math.abs(p.h-q.h)<e&&(Math.abs(p.x+p.w-q.x)<e||Math.abs(q.x+q.w-p.x)<e)){a[i]={x:Math.min(p.x,q.x),y:p.y,w:p.w+q.w,h:p.h};a.splice(j,1);ch=true}
+   else if(Math.abs(p.x-q.x)<e&&Math.abs(p.w-q.w)<e&&(Math.abs(p.y+p.h-q.y)<e||Math.abs(q.y+q.h-p.y)<e)){a[i]={x:p.x,y:Math.min(p.y,q.y),w:p.w,h:p.h+q.h};a.splice(j,1);ch=true}}}
+ return a}
 function runBoards(){
  const k=K(),parts=[];read('bp').forEach(([w,h,q])=>{if(w>0&&h>0)for(let i=0;i<Math.max(1,q);i++)parts.push({w,h})});
  const st=read('bs').filter(s=>s[0]>0&&s[1]>0).map(([w,h,n,p])=>({w,h,n:n||999,p}));
  const o=$('#o1');
  if(!parts.length||!st.length){o.innerHTML='<div class="warn">أدخل قطعة واحدة على الأقل ولوحًا واحدًا على الأقل.</div>';return}
  const so=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w];
- let best=null,bs=1e30;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const mu0=1e9,scr=r=>r.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)<mu0).reduce((a,q)=>a+q.w*q.h,0),0),sco=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6+-r.sheets.reduce((t,s)=>t+Math.pow(s.items.reduce((a,i)=>a+i.w*i.h,0),2),0)/1e4;const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc}};
+ let best=null,bs=1e30;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const mu0=1e9,scr=r=>r.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)<mu0).reduce((a,q)=>a+q.w*q.h,0),0),sco=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6+-r.sheets.reduce((t,s)=>t+Math.pow(s.items.reduce((a,i)=>a+i.w*i.h,0),2),0)/1e4+r.sheets.reduce((t,s)=>t+mergeFree(s.free).length,0)*2000;const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc}};
  for(const s of so)for(const rule of[0,1])tryit(parts.slice().sort(s),rule);
  while(performance.now()-t0<700&&it++<4000){const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,Math.random()*20|0)}
  const rb=sheetwise(parts,st,k,250);{const sc=sco(rb);if(sc<bs){best=rb;bs=sc}}
  if(st.length==1&&!best.un.length)best.sheets=improve(best.sheets,k);
+ {const ta=r=>r.sheets.reduce((t,x)=>t+x.W*x.H,0),cs=[0,1].map(md=>shelfPack(parts,st,k,md)).sort((a,b)=>a.un.length-b.un.length||ta(a)-ta(b)||a.sheets.reduce((t,x)=>t+x.nc,0)-b.sheets.reduce((t,x)=>t+x.nc,0))[0];
+  if(cs.un.length<best.un.length||(cs.un.length==best.un.length&&ta(cs)<=ta(best)))best=cs}
  const used=best.sheets.reduce((t,s)=>t+s.items.reduce((a,i)=>a+i.w*i.h,0),0),tot=best.sheets.reduce((t,s)=>t+s.W*s.H,0),cost=best.sheets.reduce((t,s)=>t+s.p,0),mu=1e9,re=best.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),0);
  const hue={};let hi=0;
  let h='';
@@ -182,6 +211,7 @@ function runBoards(){
  h+=`<div class="sum"><div><b>${best.sheets.length}</b><span>عدد الألواح</span></div><div><b>${tot?f((1-used/tot)*100):0}%</b><span>نسبة الهدر</span></div><div><b>${money(cost)}</b><span>إجمالي التكلفة</span></div></div>`;
  const pa=parts.reduce((t,p)=>t+p.w*p.h,0),mx=Math.max(...st.map(s=>s.w*s.h)),lb=Math.ceil(pa/mx-1e-9);
  h+=`<p class="note">أقل عدد ألواح ممكن نظريًا (حسب المساحة فقط): ${lb}<br>المساحة المستخدمة: ${f(used)} — الهدر: ${f(tot-used)}</p>`;
+ best.sheets.forEach(s=>{s.free=mergeFree(s.free)});
  best.sheets.forEach((s,n)=>{
   const su=s.items.reduce((a,i)=>a+i.w*i.h,0),sr=s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),m=Math.max(s.W,s.H)/200;
   const pct=(1-su/(s.W*s.H))*100,ex=s.W+m*5,ey=s.H+m*5;
@@ -191,7 +221,7 @@ function runBoards(){
    if(q.w>fz*(lw*.62+1.5)&&q.h>fz*2)h+=`<text x="${q.x+q.w/2}" y="${q.y+fz*1.15}" font-size="${fz}" text-anchor="middle" fill="var(--mut)">${f(q.w)}</text>`;
    if(q.h>fz*(lh*.62+1.5)&&q.w>fz*2)h+=`<text transform="translate(${q.x+fz*1.15} ${q.y+q.h/2}) rotate(-90)" font-size="${fz}" text-anchor="middle" fill="var(--mut)">${f(q.h)}</text>`});
   s.items.forEach(i=>{const key=Math.min(i.w,i.h)+'x'+Math.max(i.w,i.h);if(!(key in hue))hue[key]=PAL[hi++%PAL.length];
-   const tw=f(i.w),th=f(i.h),fz=Math.min(m*7,i.w/(tw.length*.62+1),i.h/(th.length*.62+1));
+   const tw=f(i.w),th=f(i.h),fz=Math.min(m*7,Math.min(i.w,i.h)/4.3,i.w/(tw.length*.62+2.6),i.h/(th.length*.62+2.6));
    h+=`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="${hue[key]}" stroke="var(--ln)" stroke-opacity=".7" stroke-width="${m*.6}"/>`;
    if(fz>=m*2.4){h+=`<text x="${i.x+i.w/2}" y="${i.y+fz*1.2}" font-size="${fz}" text-anchor="middle" fill="#111" font-weight="600">${tw}</text><text transform="translate(${i.x+fz*1.2} ${i.y+i.h/2}) rotate(-90)" font-size="${fz}" text-anchor="middle" fill="#111" font-weight="600">${th}</text>`}
    else{const t=tw+'×'+th,fc=Math.min(i.h*.4,i.w/(t.length*.7));if(fc>m*2)h+=`<text x="${i.x+i.w/2}" y="${i.y+i.h/2}" font-size="${fc}" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="600">${t}</text>`}});
