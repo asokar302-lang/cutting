@@ -64,6 +64,7 @@ main{padding-bottom:150px}
 .sheet svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
 .gbox .go{position:static;width:100%;padding:13px;border-radius:14px;box-shadow:0 4px 14px rgba(14,124,134,.35)}.gbox .go::before{content:none}
 #o1,#o2{scroll-margin-top:92px}
+.st{width:100%;border-collapse:collapse}.st td{padding:7px 4px;border-bottom:1px solid var(--bd)}.st td:last-child{font-weight:700;text-align:left;direction:ltr}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12303d">
@@ -77,7 +78,7 @@ main{padding-bottom:150px}
 
 <div class="card hide" id="settings"><div class="set">
 <label>وحدة القياس<select id="unit" onchange="document.querySelectorAll('.u').forEach(e=>e.textContent=this.value)"><option>سم</option><option>مم</option></select></label>
-<label>سمك الشفرة (الفاقد في كل قطعة)<input id="kerf" type="number" inputmode="decimal" step="any" value="0.3"></label>
+<label>سمك الشفرة (الفاقد في كل قطعة)<input id="kerf" type="number" inputmode="decimal" step="any" value="" placeholder="0"></label>
 <label>عدد الأرقام بعد الفاصلة<select id="dec"><option>0</option><option selected>1</option><option>2</option></select></label>
 
 </div></div>
@@ -125,7 +126,7 @@ function put(sh,p,k,rule){let b=null;
  if(!b)return false;
  const fr=sh.free.splice(b.i,1)[0],cw=Math.min(b.w+k,fr.w),ch=Math.min(b.h+k,fr.h),W=fr.w-cw,H=fr.h-ch;
  sh.items.push({x:fr.x,y:fr.y,w:b.w,h:b.h});
- const sp=rule%5,hs=sp==0?W<H:sp==1?W>H:sp==2?true:sp==3?false:Math.random()<.5;
+ const sp=rule%5,hs=sp==0?W<H:sp==1?W>H:sp==2?true:sp==3?false:Math.random()<.5;sh.nc=sh.nc||0;sh.cl=sh.cl||0;if(hs){if(H>1e-9){sh.nc++;sh.cl+=fr.w}if(W>1e-9){sh.nc++;sh.cl+=ch}}else{if(W>1e-9){sh.nc++;sh.cl+=fr.h}if(H>1e-9){sh.nc++;sh.cl+=cw}}
  const a=hs?{x:fr.x+cw,y:fr.y,w:W,h:ch}:{x:fr.x+cw,y:fr.y,w:W,h:fr.h};
  const c=hs?{x:fr.x,y:fr.y+ch,w:fr.w,h:H}:{x:fr.x,y:fr.y+ch,w:cw,h:H};
  [a,c].forEach(q=>{if(q.w>1e-6&&q.h>1e-6)sh.free.push(q)});return true}
@@ -183,14 +184,22 @@ function runBoards(){
  h+=`<p class="note">أقل عدد ألواح ممكن نظريًا (حسب المساحة فقط): ${lb}<br>المساحة المستخدمة: ${f(used)} — الهدر: ${f(tot-used)}</p>`;
  best.sheets.forEach((s,n)=>{
   const su=s.items.reduce((a,i)=>a+i.w*i.h,0),sr=s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),m=Math.max(s.W,s.H)/200;
-  const pct=(1-su/(s.W*s.H))*100;
-  h+=`<div class="sheet"><div class="shead"><b>لوح ${n+1}</b><span>${f(s.W)} × ${f(s.H)}</span><em>هدر ${f(pct)}%</em></div><div class="bar"><i style="width:${100-pct}%"></i></div><svg viewBox="${-m*9} ${-m*9} ${s.W+m*13} ${s.H+m*13}"><defs><pattern id="hz${n}" width="${m*5}" height="${m*5}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${m*5}" height="${m*5}" fill="var(--waste)"/><line x1="0" y1="0" x2="0" y2="${m*5}" stroke="var(--hatch)" stroke-width="${m*1.1}"/></pattern></defs><rect width="${s.W}" height="${s.H}" fill="url(#hz${n})" stroke="var(--ln)" stroke-width="${m*1.2}"/>`;
+  const pct=(1-su/(s.W*s.H))*100,ex=s.W+m*5,ey=s.H+m*5;
+  h+=`<div class="sheet"><div class="shead"><b>لوح ${n+1}</b><span>${f(s.W)} × ${f(s.H)}</span><em>هدر ${f(pct)}%</em></div><div class="bar"><i style="width:${100-pct}%"></i></div><svg viewBox="${-m*3} ${-m*3} ${s.W+m*16} ${s.H+m*17}"><defs><pattern id="hz${n}" width="${m*5}" height="${m*5}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${m*5}" height="${m*5}" fill="var(--waste)"/><line x1="0" y1="0" x2="0" y2="${m*5}" stroke="var(--hatch)" stroke-width="${m*1.1}"/></pattern></defs><rect width="${s.W}" height="${s.H}" fill="url(#hz${n})" stroke="var(--ln)" stroke-width="${m*1.2}"/>`;
+  s.free.forEach(q=>{if(q.w<m*3||q.h<m*3)return;const fz=Math.min(m*6,q.w/5,q.h/3),lw=f(q.w).length,lh=f(q.h).length;
+   h+=`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="var(--bg)" fill-opacity=".55" stroke="var(--hatch)" stroke-width="${m*.5}"/>`;
+   if(q.w>fz*(lw*.62+1.5)&&q.h>fz*2)h+=`<text x="${q.x+q.w/2}" y="${q.y+fz*1.15}" font-size="${fz}" text-anchor="middle" fill="var(--mut)">${f(q.w)}</text>`;
+   if(q.h>fz*(lh*.62+1.5)&&q.w>fz*2)h+=`<text transform="translate(${q.x+fz*1.15} ${q.y+q.h/2}) rotate(-90)" font-size="${fz}" text-anchor="middle" fill="var(--mut)">${f(q.h)}</text>`});
   s.items.forEach(i=>{const key=Math.min(i.w,i.h)+'x'+Math.max(i.w,i.h);if(!(key in hue))hue[key]=PAL[hi++%PAL.length];
-   const t=f(i.w)+'×'+f(i.h),vt=i.h>i.w*1.6,Lw=vt?i.h:i.w,Th=vt?i.w:i.h,fs=Math.min(Th*.42,Lw/(t.length*.78)),cx=i.x+i.w/2,cy=i.y+i.h/2;
-   h+=`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="${hue[key]}" stroke="var(--ln)" stroke-opacity=".6" stroke-width="${m*.5}"/>`;
-   if(fs>s.W*.011)h+=`<text x="${cx}" y="${cy}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="600"${vt?` transform="rotate(-90 ${cx} ${cy})"`:''}>${t}</text>`});
-  h+=`<text x="${s.W/2}" y="${-m*3}" font-size="${m*6}" text-anchor="middle" fill="var(--dim)">${f(s.W)}</text><text transform="translate(${-m*3} ${s.H/2}) rotate(-90)" font-size="${m*6}" text-anchor="middle" fill="var(--dim)">${f(s.H)}</text></svg></div>`;
+   const tw=f(i.w),th=f(i.h),fz=Math.min(m*7,i.w/(tw.length*.62+1),i.h/(th.length*.62+1));
+   h+=`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="${hue[key]}" stroke="var(--ln)" stroke-opacity=".7" stroke-width="${m*.6}"/>`;
+   if(fz>=m*2.4){h+=`<text x="${i.x+i.w/2}" y="${i.y+fz*1.2}" font-size="${fz}" text-anchor="middle" fill="#111" font-weight="600">${tw}</text><text transform="translate(${i.x+fz*1.2} ${i.y+i.h/2}) rotate(-90)" font-size="${fz}" text-anchor="middle" fill="#111" font-weight="600">${th}</text>`}
+   else{const t=tw+'×'+th,fc=Math.min(i.h*.4,i.w/(t.length*.7));if(fc>m*2)h+=`<text x="${i.x+i.w/2}" y="${i.y+i.h/2}" font-size="${fc}" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="600">${t}</text>`}});
+  h+=`<g stroke="var(--dim)" stroke-width="${m*.7}" fill="none"><path d="M0 ${ey}H${s.W}M0 ${ey-m*2}V${ey+m*2}M${s.W} ${ey-m*2}V${ey+m*2}M${ex} 0V${s.H}M${ex-m*2} 0H${ex+m*2}M${ex-m*2} ${s.H}H${ex+m*2}"/></g><text x="${s.W/2}" y="${ey+m*8}" font-size="${m*6}" text-anchor="middle" fill="var(--dim)">${f(s.W)}</text><text transform="translate(${ex+m*8} ${s.H/2}) rotate(-90)" font-size="${m*6}" text-anchor="middle" fill="var(--dim)">${f(s.H)}</text></svg></div>`;
   });
+ {const g={};best.sheets.forEach(x=>{const k=f(x.W)+'×'+f(x.H);g[k]=(g[k]||0)+1});
+  const nc=best.sheets.reduce((t,x)=>t+(x.nc||0),0),cl=best.sheets.reduce((t,x)=>t+(x.cl||0),0);
+  h+=`<div class="card"><h2>الإحصائيات العامة</h2><table class="st"><tr><td>الألواح المستخدمة</td><td>${Object.entries(g).map(([k,v])=>k+' ×'+v).join('، ')}</td></tr><tr><td>إجمالي المساحة المستخدمة</td><td>${f(used)} (${tot?f(used/tot*100):0}%)</td></tr><tr><td>إجمالي المساحة المهدرة</td><td>${f(tot-used)} (${tot?f((1-used/tot)*100):0}%)</td></tr><tr><td>عدد القطعات</td><td>${nc}</td></tr><tr><td>إجمالي طول القطع</td><td>${f(cl)}</td></tr></table></div>`}
  o.innerHTML=h;o.scrollIntoView({behavior:"smooth",block:"start"})}
 
 /* أعواد: ترتيب تنازلي + أفضل ملاءمة */
