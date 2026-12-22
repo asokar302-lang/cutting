@@ -66,6 +66,7 @@ main{padding-bottom:150px}
 #o1,#o2{scroll-margin-top:92px}
 .st{width:100%;border-collapse:collapse}.st td{padding:7px 4px;border-bottom:1px solid var(--bd)}.st td:last-child{font-weight:700;text-align:left;direction:ltr}
 .inst{margin-inline-start:auto;border:0;border-radius:12px;background:#f2b84b;color:#1b2a33;font:700 .85rem Cairo,Tahoma,sans-serif;padding:0 12px;height:42px;cursor:pointer}.inst+.gear{margin-inline-start:0}
+.clr{border-color:var(--bd);color:var(--mut);margin-inline-start:8px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12303d">
@@ -91,10 +92,10 @@ main{padding-bottom:150px}
 <section id="p1">
 <div class="card"><h2>القطع المطلوبة (<span class="u">سم</span>)</h2>
 <table><thead><tr><th>الطول</th><th>العرض</th><th>كام قطعة</th><th></th></tr></thead><tbody id="bp"></tbody></table>
-<button class="add" onclick="addRow('bp','nnn',[0,0,1])">+ قطعة</button></div>
+<button class="add" onclick="addRow('bp','nnn',[0,0,1])">+ قطعة</button><button class="add clr" onclick="clr('bp',this)">مسح الكل</button></div>
 <div class="card"><h2>الألواح المتاحة (<span class="u">سم</span>)</h2>
 <table><thead><tr><th>الطول</th><th>العرض</th><th>عدد الألواح عندك (0 = غير محدود)</th><th>سعر اللوح</th><th></th></tr></thead><tbody id="bs"></tbody></table>
-<button class="add" onclick="addRow('bs','nnnn',[0,0,0,0])">+ لوح</button></div>
+<button class="add" onclick="addRow('bs','nnnn',[0,0,0,0])">+ لوح</button><button class="add clr" onclick="clr('bs',this)">مسح الكل</button></div>
 <button class="go" onclick="runBoards()">احسب التقطيع</button>
 <div id="o1" style="margin-top:14px"></div>
 </section>
@@ -102,10 +103,10 @@ main{padding-bottom:150px}
 <section id="p2" class="hide">
 <div class="card"><h2>القطع المطلوبة (<span class="u">سم</span>)</h2>
 <table><thead><tr><th>الطول</th><th>كام قطعة</th><th></th></tr></thead><tbody id="rp"></tbody></table>
-<button class="add" onclick="addRow('rp','nn',[0,1])">+ قطعة</button></div>
+<button class="add" onclick="addRow('rp','nn',[0,1])">+ قطعة</button><button class="add clr" onclick="clr('rp',this)">مسح الكل</button></div>
 <div class="card"><h2>الأعواد المتاحة (<span class="u">سم</span>)</h2>
 <table><thead><tr><th>الطول</th><th>عدد الأعواد عندك (0 = غير محدود)</th><th>سعر العود</th><th></th></tr></thead><tbody id="rs"></tbody></table>
-<button class="add" onclick="addRow('rs','nnn',[0,0,0])">+ عود</button></div>
+<button class="add" onclick="addRow('rs','nnn',[0,0,0])">+ عود</button><button class="add clr" onclick="clr('rs',this)">مسح الكل</button></div>
 <button class="go" onclick="runBars()">احسب التقطيع</button>
 <div id="o2" style="margin-top:14px"></div>
 <p class="note">الحساب على قطع مستقيم. لو في قطعة هتتقص بزاوية، بتقصها بعد التقطيع من نفس القطعة.</p>
@@ -119,7 +120,7 @@ function addRow(id,cols,vals){const tr=document.createElement('tr');
   if(c=='a'){i=document.createElement('select');[90,45].forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent=a+'°';i.appendChild(o)});i.value=vals[k]}
   else{i=document.createElement('input');i.type='number';i.inputMode='decimal';i.step='any';i.min=0;i.value=vals[k]||''}
   td.appendChild(i);tr.appendChild(td)});
- const td=document.createElement('td'),b=document.createElement('button');b.textContent='×';b.className='x';b.setAttribute('aria-label','حذف');b.onclick=()=>tr.remove();td.appendChild(b);tr.appendChild(td);$('#'+id).appendChild(tr)}
+ const td=document.createElement('td'),b=document.createElement('button');b.textContent='×';b.className='x';b.setAttribute('aria-label','حذف');b.onclick=()=>{tr.remove();save()};td.appendChild(b);tr.appendChild(td);$('#'+id).appendChild(tr)}
 function read(id){return[...document.querySelectorAll('#'+id+' tr')].map(tr=>[...tr.querySelectorAll('input,select')].map(i=>parseFloat(i.value)||0))}
 const D=()=>+$('#dec').value,f=n=>(+n).toFixed(D()).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1'),K=()=>parseFloat($('#kerf').value)||0;
 const money=n=>n?Math.round(n).toLocaleString('en-US'):'0';
@@ -202,13 +203,15 @@ function runBoards(){
  const o=$('#o1');
  if(!parts.length||!st.length){o.innerHTML='<div class="warn">أدخل قطعة واحدة على الأقل ولوحًا واحدًا على الأقل.</div>';return}
  const so=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w];
- let best=null,bs=1e30;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const mu0=1e9,scr=r=>r.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)<mu0).reduce((a,q)=>a+q.w*q.h,0),0),sco=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6+-r.sheets.reduce((t,s)=>t+Math.pow(s.items.reduce((a,i)=>a+i.w*i.h,0),2),0)/1e4+r.sheets.reduce((t,s)=>t+mergeFree(s.free).length,0)*2000;const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc}};
+ let best=null,bs=1e30,bOrd=null,bRule=0;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const spm=Math.min(...parts.map(p=>Math.min(p.w,p.h))),mu0=1e9,scr=r=>r.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)<mu0).reduce((a,q)=>a+q.w*q.h,0),0),sco=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6+r.sheets.reduce((t,s)=>{const m=mergeFree(s.free).filter(q=>q.w>1e-6&&q.h>1e-6);return t+m.length*1500+m.filter(q=>Math.min(q.w,q.h)<spm).length*1500},0)-r.sheets.reduce((t,s)=>{const u=s.items.reduce((a,i)=>a+i.w*i.h,0)/(s.W*s.H)*100;return t+u*u},0)*400;const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc;bOrd=ps.slice();bRule=rule}};
  for(const s of so)for(const rule of[0,1])tryit(parts.slice().sort(s),rule);
- while(performance.now()-t0<700&&it++<4000){const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,Math.random()*20|0)}
+ const TB=Math.min(3000,800+parts.length*15);
+ while(performance.now()-t0<TB*.4){it++;const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,Math.random()*20|0)}
+ while(bOrd&&performance.now()-t0<TB){it++;const ps=bOrd.slice(),kk=1+(Math.random()*4|0);for(let z=0;z<kk;z++){const a=Math.random()*ps.length|0,c=Math.random()*ps.length|0;[ps[a],ps[c]]=[ps[c],ps[a]]}tryit(ps,Math.random()<.7?bRule:Math.random()*20|0)}
  const rb=sheetwise(parts,st,k,250);{const sc=sco(rb);if(sc<bs){best=rb;bs=sc}}
  if(st.length==1&&!best.un.length)best.sheets=improve(best.sheets,k);
  {const ta=r=>r.sheets.reduce((t,x)=>t+x.W*x.H,0),cs=[0,1].map(md=>shelfPack(parts,st,k,md)).sort((a,b)=>a.un.length-b.un.length||ta(a)-ta(b)||a.sheets.reduce((t,x)=>t+x.nc,0)-b.sheets.reduce((t,x)=>t+x.nc,0))[0];
-  if(cs.un.length<best.un.length||(cs.un.length==best.un.length&&ta(cs)<=ta(best)))best=cs}
+  if(cs.un.length<best.un.length||(cs.un.length==best.un.length&&ta(cs)==ta(best)&&sco(cs)<sco(best)))best=cs}
  const used=best.sheets.reduce((t,s)=>t+s.items.reduce((a,i)=>a+i.w*i.h,0),0),tot=best.sheets.reduce((t,s)=>t+s.W*s.H,0),cost=best.sheets.reduce((t,s)=>t+s.p,0),mu=1e9,re=best.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),0);
  const hue={};let hi=0;
  let h='';
@@ -216,7 +219,7 @@ function runBoards(){
  h+=`<div class="sum"><div><b>${best.sheets.length}</b><span>عدد الألواح</span></div><div><b>${tot?f((1-used/tot)*100):0}%</b><span>نسبة الهدر</span></div><div><b>${money(cost)}</b><span>إجمالي التكلفة</span></div></div>`;
  const pa=parts.reduce((t,p)=>t+p.w*p.h,0),mx=Math.max(...st.map(s=>s.w*s.h)),lb=Math.ceil(pa/mx-1e-9);
  h+=`<p class="note">أقل عدد ألواح ممكن نظريًا (حسب المساحة فقط): ${lb}<br>المساحة المستخدمة: ${f(used)} — الهدر: ${f(tot-used)}</p>`;
- best.sheets.forEach(s=>{s.free=mergeFree(s.free)});
+ best.sheets.sort((x,y)=>y.items.reduce((a,i)=>a+i.w*i.h,0)-x.items.reduce((a,i)=>a+i.w*i.h,0));best.sheets.forEach(s=>{s.free=mergeFree(s.free)});
  best.sheets.forEach((s,n)=>{
   const su=s.items.reduce((a,i)=>a+i.w*i.h,0),sr=s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),m=Math.max(s.W,s.H)/200;
   const pct=(1-su/(s.W*s.H))*100,ex=s.W+m*5,ey=s.H+m*5;
@@ -274,7 +277,16 @@ function runBars(){
   });
  o.innerHTML=h;o.scrollIntoView({behavior:"smooth",block:"start"})}
 
-for(let i=0;i<8;i++)addRow('bp','nnn',[]);for(let i=0;i<2;i++)addRow('bs','nnnn',[]);for(let i=0;i<8;i++)addRow('rp','nn',[]);for(let i=0;i<2;i++)addRow('rs','nnn',[]);
+const LS='tq1',COLS={bp:'nnn',bs:'nnnn',rp:'nn',rs:'nnn'},MIN={bp:8,bs:2,rp:8,rs:2};
+function save(){try{const d={};Object.keys(COLS).forEach(id=>{d[id]=[...document.querySelectorAll('#'+id+' tr')].map(tr=>[...tr.querySelectorAll('input,select')].map(i=>i.value))});d.kerf=$('#kerf').value;d.dec=$('#dec').value;d.unit=$('#unit').value;localStorage.setItem(LS,JSON.stringify(d))}catch(e){}}
+function pad(id){const n=document.querySelectorAll('#'+id+' tr').length;for(let i=n;i<MIN[id];i++)addRow(id,COLS[id],[])}
+function load(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(!d)return false;
+ Object.keys(COLS).forEach(id=>{$('#'+id).textContent='';(d[id]||[]).forEach(v=>addRow(id,COLS[id],v));pad(id)});
+ if(d.kerf!=null)$('#kerf').value=d.kerf;if(d.dec!=null)$('#dec').value=d.dec;if(d.unit){$('#unit').value=d.unit;document.querySelectorAll('.u').forEach(e=>e.textContent=d.unit)}
+ return true}catch(e){return false}}
+function clr(id,b){if(b.dataset.s){$('#'+id).textContent='';pad(id);save();delete b.dataset.s;b.textContent='مسح الكل'}else{b.dataset.s=1;b.textContent='اضغط تاني للتأكيد';setTimeout(()=>{delete b.dataset.s;b.textContent='مسح الكل'},3000)}}
+document.addEventListener('input',save);document.addEventListener('change',save);
+if(!load()){Object.keys(COLS).forEach(pad)}
 const PUB={"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"ig7hnj50WsA3Gt8-gMcp3tLyL2cZ4DVMbk8A6Sfh7So","y":"-BG7plFvIU_pbf6TYdQR76_FPwu2FIxQsEB7THicFK4"};
 (async()=>{if(!PUB)return;
  const g=$('#gate'),m=document.querySelector('main'),er=$('#gerr'),b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
