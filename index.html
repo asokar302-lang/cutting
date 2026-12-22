@@ -67,6 +67,7 @@ main{padding-bottom:150px}
 .st{width:100%;border-collapse:collapse}.st td{padding:7px 4px;border-bottom:1px solid var(--bd)}.st td:last-child{font-weight:700;text-align:left;direction:ltr}
 .inst{margin-inline-start:auto;border:0;border-radius:12px;background:#f2b84b;color:#1b2a33;font:700 .85rem Cairo,Tahoma,sans-serif;padding:0 12px;height:42px;cursor:pointer}.inst+.gear{margin-inline-start:0}
 .clr{border-color:var(--bd);color:var(--mut);margin-inline-start:8px}
+.opts{display:flex;gap:6px;margin:0 0 8px}.opts button{flex:1;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 4px;font:700 .85rem Cairo,Tahoma,sans-serif;cursor:pointer;line-height:1.3}.opts button small{display:block;font-weight:400;color:var(--mut);font-size:.72rem}.opts button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);color:var(--ac)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#12303d">
@@ -197,21 +198,28 @@ function mergeFree(fr){let a=fr.map(q=>({...q})),ch=true;
    if(Math.abs(p.y-q.y)<e&&Math.abs(p.h-q.h)<e&&(Math.abs(p.x+p.w-q.x)<e||Math.abs(q.x+q.w-p.x)<e)){a[i]={x:Math.min(p.x,q.x),y:p.y,w:p.w+q.w,h:p.h};a.splice(j,1);ch=true}
    else if(Math.abs(p.x-q.x)<e&&Math.abs(p.w-q.w)<e&&(Math.abs(p.y+p.h-q.y)<e||Math.abs(q.y+q.h-p.y)<e)){a[i]={x:p.x,y:Math.min(p.y,q.y),w:p.w,h:p.h+q.h};a.splice(j,1);ch=true}}}
  return a}
-function runBoards(){
- const k=K(),parts=[];read('bp').forEach(([w,h,q])=>{if(w>0&&h>0)for(let i=0;i<Math.max(1,q);i++)parts.push({w,h})});
- const st=read('bs').filter(s=>s[0]>0&&s[1]>0).map(([w,h,n,p])=>({w,h,n:n||999,p}));
- const o=$('#o1');
- if(!parts.length||!st.length){o.innerHTML='<div class="warn">أدخل قطعة واحدة على الأقل ولوحًا واحدًا على الأقل.</div>';return}
+const pause=()=>new Promise(r=>setTimeout(r,0));
+async function solveMode(parts,st,k,sco,TB,prog){
  const so=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w];
- let best=null,bs=1e30,bOrd=null,bRule=0;const t0=performance.now();let it=0;const big=r=>r.sheets.reduce((m,s)=>Math.max(m,...s.free.map(q=>q.w*q.h),0),0);const spm=Math.min(...parts.map(p=>Math.min(p.w,p.h))),mu0=1e9,scr=r=>r.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)<mu0).reduce((a,q)=>a+q.w*q.h,0),0),sco=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6+r.sheets.reduce((t,s)=>{const m=mergeFree(s.free).filter(q=>q.w>1e-6&&q.h>1e-6);return t+m.length*1500+m.filter(q=>Math.min(q.w,q.h)<spm).length*1500},0)-r.sheets.reduce((t,s)=>{const u=s.items.reduce((a,i)=>a+i.w*i.h,0)/(s.W*s.H)*100;return t+u*u},0)*400;const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc;bOrd=ps.slice();bRule=rule}};
+ let best=null,bs=1e30,bOrd=null,bRule=0,it=0;const t0=performance.now();let lp=t0;
+ const tryit=(ps,rule)=>{const r=run(ps,st,k,rule),sc=sco(r);if(sc<bs){best=r;bs=sc;bOrd=ps.slice();bRule=rule}};
+ const tick=async()=>{const n=performance.now();if(n-lp>80){lp=n;if(prog)prog((n-t0)/TB);await pause()}};
  for(const s of so)for(const rule of[0,1])tryit(parts.slice().sort(s),rule);
- const TB=Math.min(3000,800+parts.length*15);
- while(performance.now()-t0<TB*.4){it++;const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,Math.random()*20|0)}
- while(bOrd&&performance.now()-t0<TB){it++;const ps=bOrd.slice(),kk=1+(Math.random()*4|0);for(let z=0;z<kk;z++){const a=Math.random()*ps.length|0,c=Math.random()*ps.length|0;[ps[a],ps[c]]=[ps[c],ps[a]]}tryit(ps,Math.random()<.7?bRule:Math.random()*20|0)}
- const rb=sheetwise(parts,st,k,250);{const sc=sco(rb);if(sc<bs){best=rb;bs=sc}}
+ while(performance.now()-t0<TB*.4){it++;const ps=parts.slice().sort(so[it%4]);for(let i=0;i<ps.length;i++){if(Math.random()<.25){const j=Math.min(ps.length-1,i+1+(Math.random()*3|0));[ps[i],ps[j]]=[ps[j],ps[i]]}}tryit(ps,Math.random()*20|0);await tick()}
+ while(bOrd&&performance.now()-t0<TB){it++;const ps=bOrd.slice(),kk=1+(Math.random()*4|0);for(let z=0;z<kk;z++){const a=Math.random()*ps.length|0,c=Math.random()*ps.length|0;[ps[a],ps[c]]=[ps[c],ps[a]]}tryit(ps,Math.random()<.7?bRule:Math.random()*20|0);await tick()}
+ const rb=sheetwise(parts,st,k,150);{const sc=sco(rb);if(sc<bs){best=rb;bs=sc}}
  if(st.length==1&&!best.un.length)best.sheets=improve(best.sheets,k);
- {const ta=r=>r.sheets.reduce((t,x)=>t+x.W*x.H,0),cs=[0,1].map(md=>shelfPack(parts,st,k,md)).sort((a,b)=>a.un.length-b.un.length||ta(a)-ta(b)||a.sheets.reduce((t,x)=>t+x.nc,0)-b.sheets.reduce((t,x)=>t+x.nc,0))[0];
+ {const ta=r=>r.sheets.reduce((t,x)=>t+x.W*x.H,0),cs=[0,1].map(md=>shelfPack(parts,st,k,md)).sort((a,b)=>sco(a)-sco(b))[0];
   if(cs.un.length<best.un.length||(cs.un.length==best.un.length&&ta(cs)==ta(best)&&sco(cs)<sco(best)))best=cs}
+ return{sol:best,sc:sco(best)}}
+function mkSco(mode,parts){const spm=Math.min(...parts.map(p=>Math.min(p.w,p.h)));
+ const base=r=>r.un.length*1e15+r.sheets.reduce((t,x)=>t+x.W*x.H,0)*1e6,
+  fill=r=>r.sheets.reduce((t,s)=>{const u=s.items.reduce((a,i)=>a+i.w*i.h,0)/(s.W*s.H)*100;return t+u*u},0),
+  frag=r=>r.sheets.reduce((t,s)=>{const m=mergeFree(s.free).filter(q=>q.w>1e-6&&q.h>1e-6);return t+m.length*1500+m.filter(q=>Math.min(q.w,q.h)<spm).length*1500},0);
+ if(mode==1)return r=>base(r)+frag(r)-fill(r)*400;
+ if(mode==2)return r=>base(r)+r.sheets.reduce((t,s)=>t+(s.nc||0)*4000+(s.cl||0)*2,0)-fill(r)*20;
+ return r=>base(r)+r.sheets.reduce((t,s)=>t+new Set(s.items.map(i=>Math.min(i.w,i.h)+'x'+Math.max(i.w,i.h))).size,0)*40000+frag(r)-fill(r)*100}
+function drawBoards(best,parts,st){
  const used=best.sheets.reduce((t,s)=>t+s.items.reduce((a,i)=>a+i.w*i.h,0),0),tot=best.sheets.reduce((t,s)=>t+s.W*s.H,0),cost=best.sheets.reduce((t,s)=>t+s.p,0),mu=1e9,re=best.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),0);
  const hue={};let hi=0;
  let h='';
@@ -238,7 +246,29 @@ function runBoards(){
  {const g={};best.sheets.forEach(x=>{const k=f(x.W)+'×'+f(x.H);g[k]=(g[k]||0)+1});
   const nc=best.sheets.reduce((t,x)=>t+(x.nc||0),0),cl=best.sheets.reduce((t,x)=>t+(x.cl||0),0);
   h+=`<div class="card"><h2>الإحصائيات العامة</h2><table class="st"><tr><td>الألواح المستخدمة</td><td>${Object.entries(g).map(([k,v])=>k+' ×'+v).join('، ')}</td></tr><tr><td>إجمالي المساحة المستخدمة</td><td>${f(used)} (${tot?f(used/tot*100):0}%)</td></tr><tr><td>إجمالي المساحة المهدرة</td><td>${f(tot-used)} (${tot?f((1-used/tot)*100):0}%)</td></tr><tr><td>عدد القطعات</td><td>${nc}</td></tr><tr><td>إجمالي طول القطع</td><td>${f(cl)}</td></tr></table></div>`}
- o.innerHTML=h;o.scrollIntoView({behavior:"smooth",block:"start"})}
+
+ return h}
+let OPT=[],OPTI=0,BUSY=false,LAST=null;
+const OPTN=['أقل هدر','أقل قطعات','ألواح نضيفة'],OPTD=['الألواح الأولى مقفولة والهدر متجمّع في آخر لوح.','أقل عدد قطعات في المنشار، يعني شغل أسرع.','كل لوح قطعه متشابهة المقاس، وأسهل في التنفيذ.'];
+function showOpt(i){OPTI=i;const o=$('#o1'),x=OPT[i];if(!x)return;
+ const cuts=x.sol.sheets.reduce((t,s)=>t+(s.nc||0),0);
+ let b='<div class="opts">'+OPT.map((y,j)=>`<button class="${j==i?'on':''}" onclick="showOpt(${j})">خيار ${j+1}<small>${OPTN[j]}</small></button>`).join('')+'</div>';
+ b+=`<p class="note">${OPTD[i]}${x.same?' (نفس ترتيب الخيار '+x.same+')':''} — ${x.sol.sheets.length} ألواح، ${cuts} قطعة.</p><button class="add" onclick="runBoards(1)">🧠 فكّر أكتر</button>`;
+ o.innerHTML=b+drawBoards(x.sol,LAST.parts,LAST.st);o.scrollIntoView({behavior:'smooth',block:'start'})}
+async function runBoards(more){
+ if(BUSY)return;const k=K(),parts=[];read('bp').forEach(([w,h,q])=>{if(w>0&&h>0)for(let i=0;i<Math.max(1,q);i++)parts.push({w,h})});
+ const st=read('bs').filter(s=>s[0]>0&&s[1]>0).map(([w,h,n,p])=>({w,h,n:n||999,p}));const o=$('#o1');
+ if(!parts.length||!st.length){o.innerHTML='<div class="warn">أدخل قطعة واحدة على الأقل ولوحًا واحدًا على الأقل.</div>';return}
+ BUSY=true;
+ try{const key=JSON.stringify([parts,st,k]),T1=Math.min(2500,700+parts.length*12)*(more?3:1),TBs=[T1,T1*.5,T1*.5],tot=T1*2;let dn=0;
+  o.innerHTML='<div class="card"><p class="note">'+(more?'بفكّر أكتر…':'جاري التفكير…')+' ثواني</p><div class="bar"><i id="pb" style="width:0"></i></div></div>';o.scrollIntoView({behavior:'smooth',block:'start'});
+  const res=[];
+  for(let m=1;m<=3;m++){const r=await solveMode(parts,st,k,mkSco(m,parts),TBs[m-1],p=>{const pb=$('#pb');if(pb)pb.style.width=Math.min(100,(dn+Math.min(1,p)*TBs[m-1])/tot*100)+'%'});dn+=TBs[m-1];
+   const pv=OPT[m-1];res.push(more&&pv&&pv.key==key&&pv.sc<=r.sc?pv:{sol:r.sol,sc:r.sc,key})}
+  const sig=x=>x.sol.sheets.map(s=>Math.round(s.items.reduce((a,i)=>a+i.w*i.h,0))+':'+(s.nc||0)).join(',');
+  res.forEach((x,j)=>{x.same=0;for(let z=0;z<j;z++)if(sig(res[z])==sig(x)){x.same=z+1;break}});
+  OPT=res;LAST={parts,st};showOpt(more?OPTI:0)}finally{BUSY=false}}
+
 
 /* أعواد: ترتيب تنازلي + أفضل ملاءمة */
 function runBars(){
