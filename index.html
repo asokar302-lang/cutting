@@ -79,7 +79,7 @@ main{padding-bottom:150px}
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
-<header class="top"><div class="logo">▦</div><div><h1>تقسيم الألواح والأعواد</h1><p>وزّع القطع بأقل هدر · إصدار 4</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
+<header class="top"><div class="logo">▦</div><div><h1>تقسيم الألواح والأعواد</h1><p>وزّع القطع بأقل هدر · إصدار 6</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
 <div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
@@ -334,28 +334,51 @@ addEventListener('appinstalled',()=>$('#inst').classList.add('hide'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <style>
-#mnav{display:flex;gap:8px;margin-bottom:12px}#mnav button,#ded .go{flex:1}
-#mnav button{font:700 16px Cairo,sans-serif;padding:14px;border-radius:var(--r);border:1px solid var(--bd);background:var(--card);color:var(--tx)}
-#mnav button.on{background:var(--ac);color:#fff}
-main.dm>*:not(#mnav):not(#ded){display:none!important}
+:root{--bg:#f4f5f9!important;--card:#fff!important;--tx:#17171b!important;--mut:#666670!important;--ac:#80001f!important;--ac2:#560016!important;--bd:#e6d49a!important;color-scheme:light}
+.top{background:#000!important}
+#mnav{display:grid;grid-template-columns:1fr 1fr;gap:12px}#mnav h2{grid-column:1/-1;margin:4px 0;font-size:18px;border-inline-start:5px solid var(--ac);padding-inline-start:8px}
+#mnav button{font:700 16px Cairo,sans-serif;padding:14px 8px;border-radius:20px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+#mnav button svg{display:block;width:100%;height:110px;margin-bottom:8px}#mnav button:disabled{opacity:.45}#mnav small{display:block;font-weight:400;color:var(--mut)}
+#bk{width:100%;font:700 15px Cairo,sans-serif;padding:10px;margin-bottom:12px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx)}
+#ded .go{width:100%}
+main:not([data-v="cut"])>*:not(#mnav):not(#ded):not(#bk){display:none!important}
+main[data-v="cut"]>#mnav,main[data-v="ps"]>#mnav,main[data-v="home"]>#bk,main:not([data-v="ps"])>#ded{display:none!important}
+#dt{pointer-events:none;opacity:.7}
 #ded select,#ded input{width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);box-sizing:border-box}
 #ded .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}#ded td,#ded th{text-align:center;padding:6px;border-bottom:1px solid var(--bd)}#ded table{width:100%;border-collapse:collapse}#ded svg{display:block;margin:0 auto 12px;max-width:240px;width:100%;color:var(--tx)}
 </style>
 <script>
 (()=>{const m=document.querySelector('main'),n=document.createElement('div'),d=document.createElement('section');
-n.id='mnav';n.innerHTML='<button class="on">▦ التقطيع</button><button>▣ التخصيمات (أبواب وشبابيك)</button>';
-d.id='ded';d.hidden=true;
-d.innerHTML=`<div class="card"><h2>بي إس صغير</h2><div class="g">
+n.id='mnav';
+d.id='ded';
+d.innerHTML=`<div><div class="card"><h2>بي إس صغير</h2><div class="g">
 <label>النوع<select id="dt"><option value="s">جرار</option><option value="h">مفصلي (Z صغير)</option></select></label>
 <label>عدد الضلف<select id="dn"></select></label>
 <label>العرض (سم)<input id="dw" type="number" inputmode="decimal"></label>
 <label>الارتفاع (سم)<input id="dh" type="number" inputmode="decimal"></label>
 <label>عدد الشبابيك<input id="dq" type="number" inputmode="numeric" value="1"></label>
 <label>زيادة مقاس الحلق للبار (سم)<input id="da" type="number" inputmode="decimal"></label></div>
-<button class="go" id="dgo">احسب التخصيم</button></div><div id="do"></div>`;
-m.prepend(n);m.append(d);
+<button class="go" id="dgo">احسب التخصيم</button></div><div id="do"></div></div>`;
+const bk=document.createElement('button');bk.id='bk';bk.textContent='→ رجوع';m.prepend(bk,n);m.append(d);
 const g=i=>d.querySelector('#'+i);
-[...n.children].forEach((b,i)=>b.onclick=()=>{m.classList.toggle('dm',!!i);d.hidden=!i;[...n.children].forEach(x=>x.classList.toggle('on',x===b))});
+const S=b=>`<svg viewBox="0 0 120 100" fill="none" stroke="#263238" stroke-width="2">${b}</svg>`;
+const win=s=>S(`<rect x="20" y="6" width="80" height="88" fill="#fff"/><rect x="26" y="12" width="34" height="76" fill="#cfeefa"/><rect x="60" y="12" width="34" height="76" fill="#cfeefa"/>`+(s?'<path d="M34 50h18l-6-5m6 5-6 5M86 50H68l6-5m-6 5 6 5" stroke="#80001f"/>':'<path d="M26 12 60 50 26 88M94 12 60 50 94 88"/>'));
+const kit=S('<path d="M12 10h96v26H12zM12 56h96v36H12zM44 10v26M76 10v26M44 56v36M76 56v36" fill="#80001f22"/><path d="M8 52h112" stroke="#d4af37" stroke-width="5"/>');
+const bars=S('<rect x="14" y="10" width="92" height="56" fill="#dfe5ea"/><path d="M14 38h56M70 10v56M42 38v28" stroke="#80001f"/><path d="M14 78h92M14 90h70" stroke="#78909c" stroke-width="6"/>');
+const sect=S('<path d="M30 15h25v15H42v40h36V50H65V35h30v50H30z" fill="#b0bec5"/>');
+// لإضافة قسم أو قطاع جديد: سطر واحد هنا  [العنوان، الصورة، الصفحة]  (من غير صفحة = قريبًا)
+const P={home:{t:'ورشتي',i:[['التخصيمات',win(1),'deds'],['تقسيم الألواح والأعواد',bars,'cut']]},
+deds:{up:'home',t:'التخصيمات',i:[['أبواب ونوافذ',win(0),'doors'],['مطابخ',kit]]},
+doors:{up:'deds',t:'أبواب ونوافذ',i:[['منزلق (جرار)',win(1),'sl'],['مفصلي',win(0),'hg']]},
+sl:{up:'doors',t:'قطاعات الجرار',i:[['بي إس صغير',sect,'ps-s'],['بي إس كبير',sect]]},
+hg:{up:'doors',t:'قطاعات المفصلي',i:[['بي إس صغير',sect,'ps-h'],['بي إس كبير',sect]]}};
+const up={cut:'home','ps-s':'sl','ps-h':'hg'};
+const go=v=>location.hash=v==='home'?'':v;
+const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';const ps=v.startsWith('ps-');m.dataset.v=v==='cut'?'cut':ps?'ps':v==='home'?'home':'menu';
+if(P[v]){n.innerHTML=`<h2>${P[v].t}</h2>`;P[v].i.forEach(([t,pic,to])=>{const b=document.createElement('button');b.innerHTML=pic+t+(to?'':'<small>قريبًا</small>');b.disabled=!to;b.onclick=()=>go(to);n.append(b)})}
+if(ps){g('dt').value=v==='ps-s'?'s':'h';type()}
+const gr=document.querySelector('.gear');if(gr)gr.style.display=v==='cut'?'':'none';bk.onclick=()=>go(P[v]?P[v].up:up[v]);scrollTo(0,0)};
+addEventListener('hashchange',show);show();
 const type=()=>{const s=g('dt').value==='s';g('dn').innerHTML=(s?[2,4]:[1,2]).map(v=>`<option>${v}</option>`).join('');g('dn').value=2;g('da').value=s?12:0;g('do').innerHTML=''};
 g('dt').onchange=type;type();
 g('dgo').onclick=()=>{const s=g('dt').value==='s',k=+g('dn').value,W=g('dw').value*10,H=g('dh').value*10,q=Math.floor(+g('dq').value),a=g('da').value*10,o=g('do');
