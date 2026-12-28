@@ -79,7 +79,7 @@ main{padding-bottom:150px}
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
-<header class="top"><div class="logo">▦</div><div><h1>تقسيم الألواح والأعواد</h1><p>وزّع القطع بأقل هدر · إصدار 6</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
+<header class="top"><div class="logo">▦</div><div><h1>تقسيم الألواح والأعواد</h1><p>وزّع القطع بأقل هدر · إصدار 10</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
 <div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
@@ -344,6 +344,13 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 main:not([data-v="cut"])>*:not(#mnav):not(#ded):not(#bk){display:none!important}
 main[data-v="cut"]>#mnav,main[data-v="ps"]>#mnav,main[data-v="home"]>#bk,main:not([data-v="ps"])>#ded{display:none!important}
 #dt{pointer-events:none;opacity:.7}
+#dal button{font:700 15px Cairo,sans-serif;background:var(--card);color:var(--tx);border:1.5px solid #ddd;border-radius:16px;padding:8px}
+#dal button.on{border-color:#d4af37;background:#f1e2e4;color:var(--ac)}#dal button svg{color:var(--tx);height:70px;margin:0 auto 4px}
+#bars{display:flex;gap:8px;overflow-x:auto;padding:8px 0}#bars>div{display:flex;flex-direction:column;gap:4px;flex:0 0 90px}#dal #ded svg,#dal svg{width:100%}
+#dal .ck{display:flex;gap:8px;align-items:center}#dal .ck input{width:auto}
+#ded .act{width:100%;font:700 17px Cairo,sans-serif;padding:14px;border:0;border-radius:14px;background:var(--ac);color:#fff;margin-bottom:10px}
+.it{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:8px 12px;margin-bottom:8px}.it button{border:0;background:none;font-size:18px}
+.rm button{display:block;width:100%;font:700 16px Cairo,sans-serif;padding:14px;margin-bottom:8px;border-radius:16px;border:0;background:#26252a;color:#fff}.rm button.on{background:var(--ac)}
 #ded select,#ded input{width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);box-sizing:border-box}
 #ded .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}#ded td,#ded th{text-align:center;padding:6px;border-bottom:1px solid var(--bd)}#ded table{width:100%;border-collapse:collapse}#ded svg{display:block;margin:0 auto 12px;max-width:240px;width:100%;color:var(--tx)}
 </style>
@@ -351,14 +358,15 @@ main[data-v="cut"]>#mnav,main[data-v="ps"]>#mnav,main[data-v="home"]>#bk,main:no
 (()=>{const m=document.querySelector('main'),n=document.createElement('div'),d=document.createElement('section');
 n.id='mnav';
 d.id='ded';
-d.innerHTML=`<div><div class="card"><h2>بي إس صغير</h2><div class="g">
+d.innerHTML=`<div><div class="card"><h2 id="pst">بي إس صغير</h2><div class="g">
 <label>النوع<select id="dt"><option value="s">جرار</option><option value="h">مفصلي (Z صغير)</option></select></label>
 <label>عدد الضلف<select id="dn"></select></label>
 <label>العرض (سم)<input id="dw" type="number" inputmode="decimal"></label>
 <label>الارتفاع (سم)<input id="dh" type="number" inputmode="decimal"></label>
 <label>عدد الشبابيك<input id="dq" type="number" inputmode="numeric" value="1"></label>
-<label>زيادة مقاس الحلق للبار (سم)<input id="da" type="number" inputmode="decimal"></label></div>
-<button class="go" id="dgo">احسب التخصيم</button></div><div id="do"></div></div>`;
+<input type="hidden" id="da"><div id="dal" style="grid-column:1/-1"><h2>خيارات ومقاسات البار</h2><div class="g" id="fr"></div><b>اختيار مقاس البار</b><div id="bars"></div>
+<label class="ck"><input type="checkbox" id="bc" checked> إضافة قيمة البار إلى تقرير التقطيع</label></div></div>
+<label class="ck" id="pl" style="display:flex;gap:8px;margin-bottom:10px"><input type="checkbox" id="pn" style="width:auto"> إضافة درفة باندا (سلك داخل الضلفة)</label><button class="act" id="dadd">+ إضافة مقاس</button></div><div id="ls"></div><button class="act" id="dgo">📊 أظهر النتائج</button><div id="do"></div></div>`;
 const bk=document.createElement('button');bk.id='bk';bk.textContent='→ رجوع';m.prepend(bk,n);m.append(d);
 const g=i=>d.querySelector('#'+i);
 const S=b=>`<svg viewBox="0 0 120 100" fill="none" stroke="#263238" stroke-width="2">${b}</svg>`;
@@ -370,29 +378,64 @@ const sect=S('<path d="M30 15h25v15H42v40h36V50H65V35h30v50H30z" fill="#b0bec5"/
 const P={home:{t:'ورشتي',i:[['التخصيمات',win(1),'deds'],['تقسيم الألواح والأعواد',bars,'cut']]},
 deds:{up:'home',t:'التخصيمات',i:[['أبواب ونوافذ',win(0),'doors'],['مطابخ',kit]]},
 doors:{up:'deds',t:'أبواب ونوافذ',i:[['منزلق (جرار)',win(1),'sl'],['مفصلي',win(0),'hg']]},
-sl:{up:'doors',t:'قطاعات الجرار',i:[['بي إس صغير',sect,'ps-s'],['بي إس كبير',sect]]},
-hg:{up:'doors',t:'قطاعات المفصلي',i:[['بي إس صغير',sect,'ps-h'],['بي إس كبير',sect]]}};
-const up={cut:'home','ps-s':'sl','ps-h':'hg'};
+sl:{up:'doors',t:'قطاعات الجرار',i:[['بي إس صغير',sect,'ps-s'],['بي إس كبير',sect,'ps-b']]},
+hg:{up:'doors',t:'قطاعات المفصلي',i:[['بي إس صغير',sect,'ps-h'],['بي إس كبير',sect,'ps-bh']]}};
+const up={cut:'home','ps-s':'sl','ps-h':'hg','ps-b':'sl','ps-bh':'hg'};
 const go=v=>location.hash=v==='home'?'':v;
+let big=false;
 const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';const ps=v.startsWith('ps-');m.dataset.v=v==='cut'?'cut':ps?'ps':v==='home'?'home':'menu';
 if(P[v]){n.innerHTML=`<h2>${P[v].t}</h2>`;P[v].i.forEach(([t,pic,to])=>{const b=document.createElement('button');b.innerHTML=pic+t+(to?'':'<small>قريبًا</small>');b.disabled=!to;b.onclick=()=>go(to);n.append(b)})}
-if(ps){g('dt').value=v==='ps-s'?'s':'h';type()}
+if(ps){items=[];big=v==='ps-b'||v==='ps-bh';g('pst').textContent=big?'بي إس كبير':'بي إس صغير';g('dt').value=v==='ps-h'||v==='ps-bh'?'h':'s';type();list()}
 const gr=document.querySelector('.gear');if(gr)gr.style.display=v==='cut'?'':'none';bk.onclick=()=>go(P[v]?P[v].up:up[v]);scrollTo(0,0)};
-addEventListener('hashchange',show);show();
-const type=()=>{const s=g('dt').value==='s';g('dn').innerHTML=(s?[2,4]:[1,2]).map(v=>`<option>${v}</option>`).join('');g('dn').value=2;g('da').value=s?12:0;g('do').innerHTML=''};
-g('dt').onchange=type;type();
-g('dgo').onclick=()=>{const s=g('dt').value==='s',k=+g('dn').value,W=g('dw').value*10,H=g('dh').value*10,q=Math.floor(+g('dq').value),a=g('da').value*10,o=g('do');
-const lw=s?(W+(k===2?5:65))/k:(W-54+(k===1?12:6))/k, lh=s?H-65:H-42, gl=s?110:94, ww=k===2?(W+1)/2:lw;
-if(!(q>0&&lw>gl&&lh>(s?gl:127))){o.innerHTML='<p class="warn">اكتب عرض وارتفاع وعدد صحيح ومناسب.</p>';return}
-const f=x=>(x/10).toFixed(1), tb=(t,r)=>`<div class="card"><h2>${t}</h2><table><tr><th>البيان</th><th>المقاس (سم)</th><th>العدد</th></tr>${r.map(x=>`<tr><td>${x[0]}</td><td dir="ltr">${x[1]}</td><td>${x[2]*q}</td></tr>`).join('')}</table></div>`;
-const c=[['الحلق - ارتفاع',f(H+a),2],['الحلق - عرض',f(W+a),2],['الضلفة - ارتفاع',f(lh),2*k],['الضلفة - عرض',f(lw),2*k]];
-if(s){c.push(['السلك - ارتفاع',f(lh),k],['السلك - عرض',f(ww),k],['السكينة',f(lh),k]);if(k===4)c.push(['التقابل',f(lh),1])}
-else{if(k===2)c.push(['مرد الضلفة',f(lh-62),1]);c.push(['الباكتة - ارتفاع',f(lh-127),2*k],['الباكتة - عرض',f(lw-89),2*k])}
-const as=[['الحلق',f(W)+' × '+f(H),1],['الضلفة',f(lw)+' × '+f(lh),k]];if(s)as.push(['ضلفة السلك',f(ww)+' × '+f(lh),k/2]);
-let v='<svg viewBox="0 0 120 150" fill="none" stroke="currentColor"><rect x="2" y="2" width="116" height="146" stroke-width="3"/>';
+
+const P3='<path d="M10 45V20h25v-12h14v30h22V8h14v30h12V15"/>',sv=(v,b)=>`<svg viewBox="${v}" fill="none" stroke="currentColor" stroke-width="2.5">${b}</svg>`;
+let barL=[3,5,7],sel=5,withBar=true;
+try{const s=JSON.parse(localStorage.getItem('bars'));if(s){barL=s.b;sel=s.s;withBar=s.w}}catch(e){}
+const drawBar=()=>{try{localStorage.setItem('bars',JSON.stringify({b:barL,s:sel,w:withBar}))}catch(e){}
+g('da').value=sel;g('do').innerHTML='';const fr=g('fr');fr.innerHTML='';
+[[true,'حلق ببار',P3+'<path d="M80 45q14 15 0 35h-10"/>'],[false,'حلق بدون بار',P3+'<path d="M35 38v10h45V38"/>']].forEach(([w,t,p])=>{const b=document.createElement('button');b.type='button';b.className=withBar===w?'on':'';b.innerHTML=sv('0 0 110 90',p)+t;b.onclick=()=>{withBar=w;drawBar()};fr.append(b)});
+const box=g('bars');box.innerHTML='';box.style.display=withBar?'':'none';
+const ask=(i)=>{const x=prompt('مقاس البار بالسنتيمتر (0 للحذف)',i<0?'':barL[i]);if(x===null)return;const v=parseFloat(x);if(v>0){i<0?barL.push(v):barL[i]=v;sel=v}else if(v===0&&i>=0&&barL.length>1){barL.splice(i,1)}if(!barL.includes(sel))sel=barL[0];drawBar()};
+barL.forEach((v,i)=>{const d=document.createElement('div'),b=document.createElement('button'),e=document.createElement('button');b.type=e.type='button';b.className=v===sel?'on':'';b.innerHTML=sv('0 0 60 90','<path d="M18 8h14v18q16 22 0 44v12H20"/>')+v+' سم';b.onclick=()=>{sel=v;drawBar()};e.textContent='✎ تعديل';e.onclick=()=>ask(i);d.append(b,e);box.append(d)});
+const add=document.createElement('button');add.type='button';add.textContent='+ إضافة';add.onclick=()=>ask(-1);box.append(add)};
+const type=()=>{const s=g('dt').value==='s';g('dn').innerHTML=(s?[2,4]:big?[1,2,4]:[1,2]).map(v=>`<option>${v}</option>`).join('');g('dn').value=2;g('pl').style.display=s?'none':'flex';g('pn').checked=false;drawBar()};
+g('dt').onchange=type;g('bc').onchange=()=>g('do').innerHTML='';type();
+const f=x=>(x/10).toFixed(1);let items=[];
+const calc=it=>{const{k,W,H,p,s,bg}=it;
+const lw=s?(W+(bg?(k===2?-24:30):(k===2?5:65)))/k:(W-54+(k===1?12:k===2?6:-10))/k,lh=s?H-(bg?95:65):H-42;
+const iw=p?lw-77:lw,ih=p?lh-77:lh,gd=s?(bg?125:110):94,ww=s&&!bg&&k===2?(W+1)/2:lw;
+return{lw,lh,iw,ih,gw:iw-gd,gh:ih-gd,ww}};
+const parts=(it)=>{const{k,W,H,p,s,q}=it,c=calc(it),a=withBar&&g('bc').checked?g('da').value*20+20:0,cut=[],asm=[['الحلق',W,H,q]];
+const add=(n,l,m)=>cut.push([n,l,m*q]);
+add('الحلق',H+a,2);add('الحلق',W+a,2);
+add(s?'الضلفة':'ضلفة Z صغير',c.lh,2*k);add(s?'الضلفة':'ضلفة Z صغير',c.lw,2*k);asm.push(['الضلفة',c.lw,c.lh,k*q]);
+if(s){add('السلك',c.lh,k);add('السلك',c.ww,k);add('السكينة',c.lh,k);if(k===4)add('التقابل',c.lh,1);asm.push(['ضلفة السلك',c.ww,c.lh,k/2*q])}
+else{if(k>1)add('مرد الضلفة',c.lh-62,k-1);
+if(p){add('ضلفة Z صغير',c.ih,2*k);add('ضلفة Z صغير',c.iw,2*k);add('السلك الثابت',c.ih-10,2*k);add('السلك الثابت',c.iw-10,2*k);asm.push(['ضلفة الباندا',c.iw,c.ih,k*q],['السلك الثابت',c.iw-10,c.ih-10,k*q])}
+add('الباكتة',c.ih-127,2*k);add('الباكتة',c.iw-89,2*k)}
+return{cut,asm,glass:[['زجاج',c.gw,c.gh,k*q]]}};
+const merge=r=>{const o={};r.forEach(x=>{const key=x.slice(0,-1).join('|');o[key]?o[key][o[key].length-1]+=x[x.length-1]:o[key]=[...x]});return Object.values(o)};
+const tb=(t,head,rows)=>`<div class="card"><h2>${t}</h2><table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const bidi=x=>`<span dir="ltr">${x}</span>`;
+const pic=it=>{const{k,s}=it;let v='<svg viewBox="0 0 120 150" fill="none" stroke="currentColor"><rect x="2" y="2" width="116" height="146" stroke-width="3"/>';
 for(let i=0;i<k;i++){const w=108/k,x=6+i*w;v+=`<rect x="${x}" y="6" width="${w}" height="138"/><rect x="${x+4}" y="10" width="${w-8}" height="130" fill="#7fbfdb55"/>`;
-v+=s?`<path d="${i%2?`M${x+w/2+7} 75h-14l5-4m-5 4l5 4`:`M${x+w/2-7} 75h14l-5-4m5 4l-5 4`}"/>`:(i===0?`<path d="M${x+4} 10 ${x+w-4} 75 ${x+4} 140"/>`:`<path d="M${x+w-4} 10 ${x+4} 75 ${x+w-4} 140"/>`)}
-o.innerHTML=v+'</svg>'+tb('تقطيع الألوميتال',c)+tb('الزجاج',[['زجاج',f(lw-gl)+' × '+f(lh-gl),k]])+tb('التجميع',as)}
+v+=s?`<path d="M${x+w/2-6} 75h12"/>`:(i%2||k===1?`<path d="M${x+w-4} 10 ${x+4} 75 ${x+w-4} 140"/>`:`<path d="M${x+4} 10 ${x+w-4} 75 ${x+4} 140"/>`)}return v+'</svg>'};
+const R={'التجميع':()=>{const r=merge(items.flatMap(i=>parts(i).asm));return [...new Set(r.map(x=>x[0]))].map(n=>tb('تجميع '+n,['م','المقاس (عرض × ارتفاع)','العدد'],r.filter(x=>x[0]===n).map((x,j)=>[j+1,bidi(f(x[1])+' × '+f(x[2])),x[3]]))).join('')},
+'التقطيع':()=>{const r=merge(items.flatMap(i=>parts(i).cut));return [...new Set(r.map(x=>x[0]))].map(n=>tb('تقطيع '+n,['م','المقاس','العدد'],r.filter(x=>x[0]===n).sort((a,b)=>b[1]-a[1]).map((x,j)=>[j+1,f(x[1]),x[2]]))).join('')},
+'الزجاج':()=>tb('تقرير الزجاج',['م','عرض × ارتفاع','العدد'],merge(items.flatMap(i=>parts(i).glass)).map((x,j)=>[j+1,bidi(f(x[1])+' × '+f(x[2])),x[3]])),
+'الخامات':()=>{const o={};items.flatMap(i=>parts(i).cut).forEach(([n,l,m])=>o[n]=(o[n]||0)+l*m);
+const gl=items.reduce((a,i)=>a+parts(i).glass[0].slice(1).reduce((x,y)=>x*y)/1e6,0),ar=items.reduce((a,i)=>a+i.W*i.H*i.q/1e6,0);
+return tb('تقرير الخامات',['البيان','الإجمالي'],[...Object.entries(o).map(([n,v])=>[n,(v/1000).toFixed(1)+' متر']),['مساحة الزجاج',gl.toFixed(1)+' م²'],['مساحة الشبابيك',ar.toFixed(1)+' م²']])},
+'التشطيب':()=>items.map(i=>{const c=calc(i),p=parts(i);return pic(i)+tb(`${bidi(f(i.W)+' × '+f(i.H))}`,['البيان','المقاس','العدد'],[...p.asm.slice(1),...p.glass,...p.cut.filter(x=>/مرد|السكينة|التقابل/.test(x[0]))].map(x=>[x[0],bidi(x.length>3?f(x[1])+' × '+f(x[2]):f(x[1])),x[x.length-1]]))}).join('')};
+const list=()=>{g('do').innerHTML='';g('dgo').style.display=items.length?'':'none';g('ls').innerHTML=items.map((i,j)=>`<div class="it"><b>${j+1}</b> ${bidi(f(i.W)+' × '+f(i.H))} — ${i.k} ضلفة${i.p?' + باندا':''} (${i.q})<button data-j="${j}">🗑</button></div>`).join('');
+g('ls').querySelectorAll('button').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.j,1);list()})};
+g('dadd').onclick=()=>{const it={s:g('dt').value==='s',bg:big,k:+g('dn').value,W:g('dw').value*10,H:g('dh').value*10,q:Math.floor(+g('dq').value),p:g('pn').checked};
+const c=calc(it);if(!(it.q>0&&it.W>0&&it.H>0&&c.gw>0&&c.gh>0&&(it.s||c.ih>127))){g('do').innerHTML='<p class="warn">اكتب عرض وارتفاع وعدد صحيح ومناسب.</p>';return}
+items.push(it);g('dw').value=g('dh').value='';list()};
+const open_=n=>{g('rb').innerHTML=R[n]();g('do').querySelectorAll('.rm button').forEach(b=>b.classList.toggle('on',b.textContent.includes(n)))};
+g('dgo').onclick=()=>{g('do').innerHTML='<div class="rm">'+Object.keys(R).map(n=>`<button>تقرير ${n}</button>`).join('')+'</div><div id="rb"></div>';
+g('do').querySelectorAll('.rm button').forEach((b,i)=>b.onclick=()=>{open_(Object.keys(R)[i]);g('rb').scrollIntoView()});g('do').scrollIntoView()};
+addEventListener('hashchange',show);show();
 })();
 </script>
 </body>
