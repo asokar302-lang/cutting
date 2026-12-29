@@ -376,14 +376,14 @@ const sect=S('<path d="M30 15h25v15H42v40h36V50H65V35h30v50H30z" fill="#b0bec5"/
 const P={home:{t:'ورشتي',i:[['التخصيمات',win(1),'deds'],['تقسيم الألواح والأعواد',bars,'cut']]},
 deds:{up:'home',t:'التخصيمات',i:[['أبواب ونوافذ',win(0),'doors'],['مطابخ',kit]]},
 doors:{up:'deds',t:'أبواب ونوافذ',i:[['منزلق (جرار)',win(1),'sl'],['مفصلي',win(0),'hg']]},
-sl:{up:'doors',t:'قطاعات الجرار',i:[['بي إس صغير',sect,'ps-s'],['بي إس كبير',sect,'ps-b']]},
+sl:{up:'doors',t:'قطاعات الجرار',i:[['بي إس صغير',sect,'ps-s'],['بي إس كبير',sect,'ps-b'],['مكسيم E-777',sect,'ps-m']]},
 hg:{up:'doors',t:'قطاعات المفصلي',i:[['بي إس صغير',sect,'ps-h'],['بي إس كبير',sect]]}};
-const up={cut:'home','ps-s':'sl','ps-h':'hg','ps-b':'sl'};
+const up={cut:'home','ps-s':'sl','ps-h':'hg','ps-b':'sl','ps-m':'sl'};
 const go=v=>location.hash=v==='home'?'':v;
-let big=false;
+let big=false,mx=false;
 const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';const ps=v.startsWith('ps-');m.dataset.v=v==='cut'?'cut':ps?'ps':v==='home'?'home':'menu';
 if(P[v]){n.innerHTML=`<h2>${P[v].t}</h2>`;P[v].i.forEach(([t,pic,to])=>{const b=document.createElement('button');b.innerHTML=pic+t+(to?'':'<small>قريبًا</small>');b.disabled=!to;b.onclick=()=>go(to);n.append(b)})}
-if(ps){big=v==='ps-b';g('pst').textContent=big?'بي إس كبير':'بي إس صغير';g('dt').value=v==='ps-h'?'h':'s';type()}
+if(ps){big=v==='ps-b';mx=v==='ps-m';g('pst').textContent=mx?'مكسيم E-777':big?'بي إس كبير':'بي إس صغير';g('dt').disabled=mx;g('dt').value=v==='ps-h'?'h':'s';type()}
 const gr=document.querySelector('.gear');if(gr)gr.style.display=v==='cut'?'':'none';bk.onclick=()=>go(P[v]?P[v].up:up[v]);scrollTo(0,0)};
 
 const P3='<path d="M10 45V20h25v-12h14v30h22V8h14v30h12V15"/>',sv=(v,b)=>`<svg viewBox="${v}" fill="none" stroke="currentColor" stroke-width="2.5">${b}</svg>`;
@@ -396,14 +396,22 @@ const box=g('bars');box.innerHTML='';box.style.display=withBar?'':'none';
 const ask=(i)=>{const x=prompt('مقاس البار بالسنتيمتر (0 للحذف)',i<0?'':barL[i]);if(x===null)return;const v=parseFloat(x);if(v>0){i<0?barL.push(v):barL[i]=v;sel=v}else if(v===0&&i>=0&&barL.length>1){barL.splice(i,1)}if(!barL.includes(sel))sel=barL[0];drawBar()};
 barL.forEach((v,i)=>{const d=document.createElement('div'),b=document.createElement('button'),e=document.createElement('button');b.type=e.type='button';b.className=v===sel?'on':'';b.innerHTML=sv('0 0 60 90','<path d="M18 8h14v18q16 22 0 44v12H20"/>')+v+' سم';b.onclick=()=>{sel=v;drawBar()};e.textContent='✎ تعديل';e.onclick=()=>ask(i);d.append(b,e);box.append(d)});
 const add=document.createElement('button');add.type='button';add.textContent='+ إضافة';add.onclick=()=>ask(-1);box.append(add)};
-const type=()=>{const s=g('dt').value==='s';g('dn').innerHTML=(s?[2,4]:[1,2,4]).map(v=>`<option>${v}</option>`).join('');g('dn').value=2;drawBar();g('do').innerHTML=''};
+const type=()=>{const s=g('dt').value==='s';g('dn').innerHTML=(s?(mx?[2,3,3.2,4]:[2,4]):[1,2,4]).map(v=>`<option value="${v}">${mx&&v===3?'3 ضلف / 3 سكك':v===3.2?'3 ضلف / سكتين':v}</option>`).join('');g('dn').value=2;drawBar();g('do').innerHTML=''};
 g('dt').onchange=type;g('bc').onchange=()=>g('do').innerHTML='';type();
 let L=[],last='';
 g('dgo').textContent='+ إضافة المقاس';
-g('dgo').insertAdjacentHTML('afterend','<label id="dpl" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="dpn" style="width:auto"> إضافة درفة باندا</label><div id="dls"></div>');
+g('dgo').insertAdjacentHTML('afterend','<label id="dpl" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="dpn" style="width:auto"> إضافة درفة باندا</label><div id="dfw" class="g"><label>ثابت علوي أو سفلي (سم)<input id="dfx" type="number" inputmode="decimal"></label><label>عدد السؤاس<input id="dfn" type="number" inputmode="numeric" value="2"></label></div><div id="dls"></div>');
 const o=g('do'),f=x=>(x/10).toFixed(1),T=(t,h,r)=>`<div class="card"><h2>${t}</h2><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table></div>`;
-function calc(it){const{s,big,k,q,p}=it,W=it.W*10,H=it.H*10,a=withBar&&g('bc').checked?g('da').value*20+20:0,C=[],A=[],G=[];
+function calc(it){const F=(it.F||0)*10;if(!F)return calcS(it);const R=calcS({...it,H:it.H-it.F,nb:1}),W=it.W*10,H=it.H*10,q=it.q,n=it.n,gw=(W-73-37*n)/(n+1),gh=F-73,m=2*(n+1)*q;
+R.C.forEach(x=>{if(x[0]==='الحلق')x[0]='حلق بدون بار'});
+R.C.push(['الثابت',W,2*q],['الثابت',F,2*q],['المشترك',W-23,q]);if(n)R.C.push(['السؤاس',F-68,n*q]);R.C.push(['الباكتة',gw+5,m],['الباكتة',gh-33,m]);
+const v=+g('da').value*10;if(g('bc').checked&&v>0)R.C.push(['البار',H+v,2*q],['البار',W+v,2*q]);
+R.A.push(['الثابت',W,F,q]);R.G.push([gw,gh,(n+1)*q]);R.ok=R.ok&&gw>0&&gh>33;return R}
+function calcS(it){const{s,big,k,q,p}=it,W=it.W*10,H=it.H*10,a=!it.nb&&withBar&&g('bc').checked?g('da').value*20+20:0,C=[],A=[],G=[];
 const c=(n,l,m)=>C.push([n,l,m*q]),as=(n,w,h,m)=>A.push([n,w,h,m*q]);
+if(it.mx){const lw=(W+(it.r2?-13:{2:12,3:54,4:76}[k]))/k,lh=H-58,ww=k===2?(W+5)/2:it.r2?(W+13)/3:k===3?lw:(W+60)/4,ns=k===2||it.r2?1:2,fn=k===3&&!it.r2?'حلق 3 سكة':a?'حلق ببار':'حلق بدون بار',x=k===3&&!it.r2?0:a;
+c(fn,H+x,2);c(fn,W+x,2);as('الحلق',W,H,1);c('الضلفة',lh,2*k);c('الضلفة',lw,2*k);c('السلك',H-52,2*ns);c('السلك',ww,2*ns);c('السكينة',H-56,k===2||it.r2?2:4);if(k===4||it.r2)c('التقابل',H-56,1);
+as('الضلفة',lw,lh,k);as('ضلفة السلك',ww,H-52,ns);G.push([lw-115,lh-115,k*q]);return{C,A,G,ok:lw>115&&lh>115}}
 const lw=s?(W+(big?(k===2?-24:30):(k===2?5:65)))/k:k===1?W-42:k===2?(W-48)/2:(W-64)/4, lh=H-(s?(big?95:65):42);
 c('الحلق',H+a,2);c('الحلق',W+a,2);as('الحلق',W,H,1);
 if(s){const ww=k===2&&!big?(W+1)/2:lw;c('الضلفة',lh,2*k);c('الضلفة',lw,2*k);c('السلك',lh,k);c('السلك',ww,k);c('السكينة',lh,k);if(k===4)c('التقابل',lh,1);
@@ -413,19 +421,27 @@ if(p){iw=lw-77;ih=lh-77;c('Z صغير',ih,2*k);c('Z صغير',iw,2*k);c('الس�
 if(k>1)c('مرد الضلفة',lh-62,k-1);c('الباكتة',ih-127,2*k);c('الباكتة',iw-89,2*k);G.push([iw-94,ih-94,k*q])}
 return{C,A,G,ok:G[0][0]>0&&G[0][1]>0}}
 const group=rows=>{const m={};rows.forEach(r=>{const key=r.slice(0,-1).join('|');m[key]?m[key][r.length-1]+=r[r.length-1]:m[key]=[...r]});return Object.values(m)};
+const ml=x=>(x[1]+((L[0].mx&&x[0]==='حلق ببار')||(acc()&&x[0]==='الحلق'&&withBar&&g('bc').checked)?g('da').value*20:0))*x[2];
+const acc=()=>L[0].mx||L.every(i=>i.s&&!i.big);
 function report(t){const R=L.map(calc),C=group(R.flatMap(r=>r.C)),G=group(R.flatMap(r=>r.G)),names=[...new Set(C.map(x=>x[0]))];let h='';
 if(t===0)h=names.concat().length&&[...new Set(R.flatMap(r=>r.A.map(x=>x[0])))].map(n=>T('تجميع '+n,['المقاس (سم)','العدد'],group(R.flatMap(r=>r.A).filter(x=>x[0]===n)).map(x=>[`<bdi dir="ltr">${f(x[1])} × ${f(x[2])}</bdi>`,x[3]]))).join('');
-if(t===1)h=names.map(n=>T('تقطيع '+n,['المقاس (سم)','العدد'],C.filter(x=>x[0]===n).sort((a,b)=>b[1]-a[1]).map(x=>[f(x[1]),x[2]]))).join('');
+if(t===1)h=names.map(n=>T('تقطيع '+n+(L[0].mx?({'حلق ببار':' — e-77701','الضلفة':' — e-77702','السلك':' — e-77704','السكينة':' — e-77705'}[n]||''):''),['المقاس (سم)','العدد'],C.filter(x=>x[0]===n).sort((a,b)=>b[1]-a[1]).map(x=>[f(x[1]),x[2]]))).join('');
 if(t===2)h=T('الزجاج',['المقاس (سم)','العدد'],G.map(x=>[`<bdi dir="ltr">${f(x[0])} × ${f(x[1])}</bdi>`,x[2]]));
-if(t===3)h=T('تقرير الخامات',['البيان','الإجمالي'],names.map(n=>[n,(C.filter(x=>x[0]===n).reduce((s,x)=>s+x[1]*x[2],0)/1000).toFixed(1)+' متر']).concat([['مساحة الزجاج',(G.reduce((s,x)=>s+x[0]*x[1]*x[2],0)/1e6).toFixed(1)+' م²'],['مساحة الشبابيك',L.reduce((s,i)=>s+i.W*i.H*i.q,0/1)/1e4+' م²']]));
-if(t===4)h=R.map((r,i)=>T(`شباك ${L[i].W} × ${L[i].H} (عدد ${L[i].q})`,['البيان','المقاس (سم)','العدد'],r.A.map(x=>[x[0],`<bdi dir="ltr">${f(x[1])} × ${f(x[2])}</bdi>`,x[3]]).concat(r.G.map(x=>['الزجاج',`<bdi dir="ltr">${f(x[0])} × ${f(x[1])}</bdi>`,x[2]])))).join('');
+if(t===3)h=T('تقرير الخامات',['البيان','الإجمالي'],names.map(n=>[n,(C.filter(x=>x[0]===n).reduce((s,x)=>s+ml(x),0)/1000).toFixed(1)+' متر']).concat([['مساحة الزجاج',(G.reduce((s,x)=>s+x[0]*x[1]*x[2],0)/1e6).toFixed(1)+' م²'],['مساحة الشبابيك',L.reduce((s,i)=>s+i.W*i.H*i.q,0/1)/1e4+' م²']]));
+if(t===3&&L[0].mx){const wt={'حلق ببار':7.8,'حلق بدون بار':6.5,'حلق 3 سكة':7.8,'الضلفة':4.5,'السلك':3.9,'السكينة':1.9,'التقابل':4.5};let s=0;const rows=names.map(n=>{const m=C.filter(x=>x[0]===n).reduce((a,x)=>a+ml(x),0)/1000,kg=m*wt[n]/6.5;s+=kg;return[n,m.toFixed(1),kg.toFixed(1)]});h+=T('الوزن التقريبي (العود 6.5 م)',['البيان','متر','كجم'],rows.concat([['الإجمالي','',s.toFixed(1)]]))}
+if(t===3&&acc()){const N=['زاوية تجميع','طقم عجل','سكاك جنب','سكاك أكرة','سكاك 4 درفة','زاوية صاج للحلق','زاوية صاج للدرفة','دليل السكينة','مانع ارتجاج','طقم تجميع سلك'],V={2:[12,1,1,1,0,4,16,1,1,1],3:[16,1.5,1,1,0,4,24,1.5,1,2],r2:[16,1.5,.5,.5,1,4,24,1.5,1,1],4:[20,2,1,1,1,4,32,2,1,2]},S=N.map(()=>0);let br=0,gl=0,fr=0;
+R.forEach((r,i)=>{const it=L[i];V[it.r2?'r2':it.k].forEach((v,j)=>S[j]+=v*it.q);r.C.forEach(x=>{if(x[0]==='الضلفة')br+=2*x[1]*x[2];if(!it.F&&(x[0].startsWith('حلق')||x[0]==='الحلق'))fr+=ml(x);if(it.F&&x[0]==='الثابت')fr+=x[1]*x[2]});(it.F?r.G.slice(0,-1):r.G).forEach(x=>gl+=.91*2*(x[0]+x[1])*x[2])});
+const u=(x,s)=>(x/1000).toFixed(1)+' '+s;
+const AR=N.map((n,j)=>[n,S[j]]).filter(x=>x[1]>0),fz=L.reduce((a,i)=>a+(i.F?4*i.q:0),0);if(fz)AR.splice(4,0,['زاوية تجميع الثابت',fz]);
+h+=T('تقرير الإكسسوارات',['البيان','العدد'],AR.concat([['فرش 7×10',u(br,'متر')],['كاوتش 3 خط',u(gl,'متر')],['كاوتش بار',u(fr,'متر')],['كاوتش زجاج',Math.max(1,gl/10000).toFixed(1)+' لفة'],['كاوتش سلك','1 لفة']]))}
+if(t===4)h=R.map((r,i)=>T(`شباك ${L[i].W} × ${L[i].H} (عدد ${L[i].q})`,['البيان','المقاس (سم)','العدد'],r.A.map(x=>[x[0],`<bdi dir="ltr">${f(x[1])} × ${f(x[2])}</bdi>`,x[3]]).concat(L[i].mx?r.C.filter(x=>x[0]==='السكينة'||x[0]==='التقابل').map(x=>[x[0],f(x[1]),x[2]]):[]).concat(r.G.map(x=>['الزجاج',`<bdi dir="ltr">${f(x[0])} × ${f(x[1])}</bdi>`,x[2]])))).join('');
 g('drp').innerHTML=h;g('drp').scrollIntoView()}
-function list(){o.innerHTML='';const b=g('dls');b.innerHTML=L.map((i,n)=>`<p>${i.W} × ${i.H} — ${i.k} ضلفة${i.p?' + باندا':''} — عدد ${i.q} <a data-n="${n}" style="color:var(--ac)">✕ حذف</a></p>`).join('');
+function list(){o.innerHTML='';const b=g('dls');b.innerHTML=L.map((i,n)=>`<p>${i.W} × ${i.H} — ${i.k} ضلفة${i.r2?' / سكتين':''}${i.p?' + باندا':''}${i.F?' + ثابت '+i.F:''} — عدد ${i.q} <a data-n="${n}" style="color:var(--ac)">✕ حذف</a></p>`).join('');
 b.querySelectorAll('a').forEach(a=>a.onclick=()=>{L.splice(+a.dataset.n,1);list()});if(!L.length)return;
 o.innerHTML='<div id="dmn"></div><div id="drp"></div>';['تقرير التجميع','تقرير التقطيع','تقرير الزجاج','تقرير الخامات','تقرير التشطيب'].forEach((t,i)=>{const x=document.createElement('button');x.className='rb';x.textContent=t;x.onclick=()=>report(i);o.querySelector('#dmn').append(x)})}
-g('dgo').onclick=()=>{const s=g('dt').value==='s',it={s,big,k:+g('dn').value,W:+g('dw').value,H:+g('dh').value,q:Math.floor(+g('dq').value),p:!s&&g('dpn').checked};
-if(!(it.W>0&&it.H>0&&it.q>0&&calc(it).ok)){alert('اكتب عرض وارتفاع وعدد صحيح ومناسب');return}L.push(it);g('dw').value=g('dh').value='';g('dq').value=1;list()};
-const fresh=()=>{g('dpl').style.display=g('dt').value==='s'?'none':'flex';if(last!==location.hash&&location.hash.startsWith('#ps-')){last=location.hash;L=[];g('dls').innerHTML=o.innerHTML=''}};
+g('dgo').onclick=()=>{const s=g('dt').value==='s',it={s,big,mx,r2:+g('dn').value===3.2,k:Math.floor(+g('dn').value),W:+g('dw').value,H:+g('dh').value,q:Math.floor(+g('dq').value),p:!s&&g('dpn').checked};if(s&&!mx&&!big){it.F=Math.max(0,+g('dfx').value||0);it.n=Math.max(0,Math.floor(+g('dfn').value||0))}
+if(!(it.W>0&&it.H>0&&it.q>0&&calc(it).ok)){alert('اكتب عرض وارتفاع وعدد صحيح ومناسب');return}L.push(it);g('dw').value=g('dh').value=g('dfx').value='';g('dq').value=1;list()};
+const fresh=()=>{g('dfw').style.display=location.hash==='#ps-s'?'':'none';g('dpl').style.display=g('dt').value==='s'?'none':'flex';if(last!==location.hash&&location.hash.startsWith('#ps-')){last=location.hash;L=[];g('dls').innerHTML=o.innerHTML=''}};
 addEventListener('hashchange',()=>{show();fresh()});show();fresh();
 })();
 </script>
