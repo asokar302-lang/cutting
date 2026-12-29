@@ -79,7 +79,7 @@ main{padding-bottom:150px}
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
-<header class="top"><div class="logo">▦</div><div><h1>تقسيم الألواح والأعواد</h1><p>وزّع القطع بأقل هدر · إصدار 17</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
+<header class="top"><div class="logo">▦</div><div><h1>تقسيم الألواح والأعواد</h1><p>وزّع القطع بأقل هدر · إصدار 18</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
 <div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
@@ -400,7 +400,7 @@ const type=()=>{const s=g('dt').value==='s';g('dn').innerHTML=(s?(mx?[2,3,3.2,4]
 g('dt').onchange=type;g('bc').onchange=()=>g('do').innerHTML='';type();
 let L=[],last='';
 g('dgo').textContent='+ إضافة المقاس';
-g('dgo').insertAdjacentHTML('afterend','<label id="dpl" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="dpn" style="width:auto"> إضافة درفة باندا</label><div id="dfw" class="g"><label>ثابت علوي أو سفلي (سم)<input id="dfx" type="number" inputmode="decimal"></label><label>عدد السؤاس<input id="dfn" type="number" inputmode="numeric" value="2"></label></div><div id="dls"></div>');
+g('dgo').insertAdjacentHTML('afterend','<label id="dpl" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="dpn" style="width:auto"> إضافة درفة باندا</label><button type="button" id="dfb" style="display:block;width:100%;margin-top:12px;padding:12px;border:2px solid #e8d49a;border-radius:14px;background:#fff;color:#800020;font:inherit;font-weight:700">+ إضافة ثابت</button><div id="dfw" class="g" style="display:none"><label>ثابت علوي أو سفلي (سم)<input id="dfx" type="number" inputmode="decimal"></label><label>عدد السؤاس<input id="dfn" type="number" inputmode="numeric" value="2"></label></div><div id="dls"></div>');
 const o=g('do'),f=x=>(x/10).toFixed(1),T=(t,h,r)=>`<div class="card"><h2>${t}</h2><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table></div>`;
 function calc(it){const F=(it.F||0)*10;if(!F)return calcS(it);const R=calcS({...it,H:it.H-it.F,nb:1}),W=it.W*10,H=it.H*10,q=it.q,n=it.n,gw=(W-73-37*n)/(n+1),gh=F-73,m=2*(n+1)*q;
 R.C.forEach(x=>{if(x[0]==='الحلق')x[0]='حلق بدون بار'});
@@ -440,8 +440,8 @@ function list(){o.innerHTML='';const b=g('dls');b.innerHTML=L.map((i,n)=>`<p>${i
 b.querySelectorAll('a').forEach(a=>a.onclick=()=>{L.splice(+a.dataset.n,1);list()});if(!L.length)return;
 o.innerHTML='<div id="dmn"></div><div id="drp"></div>';['تقرير التجميع','تقرير التقطيع','تقرير الزجاج','تقرير الخامات','تقرير التشطيب'].forEach((t,i)=>{const x=document.createElement('button');x.className='rb';x.textContent=t;x.onclick=()=>report(i);o.querySelector('#dmn').append(x)})}
 g('dgo').onclick=()=>{const s=g('dt').value==='s',it={s,big,mx,r2:+g('dn').value===3.2,k:Math.floor(+g('dn').value),W:+g('dw').value,H:+g('dh').value,q:Math.floor(+g('dq').value),p:!s&&g('dpn').checked};if(s&&!mx&&!big){it.F=Math.max(0,+g('dfx').value||0);it.n=Math.max(0,Math.floor(+g('dfn').value||0))}
-if(!(it.W>0&&it.H>0&&it.q>0&&calc(it).ok)){alert('اكتب عرض وارتفاع وعدد صحيح ومناسب');return}L.push(it);g('dw').value=g('dh').value=g('dfx').value='';g('dq').value=1;list()};
-const fresh=()=>{g('dfw').style.display=location.hash==='#ps-s'?'':'none';g('dpl').style.display=g('dt').value==='s'?'none':'flex';if(last!==location.hash&&location.hash.startsWith('#ps-')){last=location.hash;L=[];g('dls').innerHTML=o.innerHTML=''}};
+if(!(it.W>0&&it.H>0&&it.q>0&&calc(it).ok)){alert('اكتب عرض وارتفاع وعدد صحيح ومناسب');return}L.push(it);g('dw').value=g('dh').value=g('dfx').value='';g('dq').value=1;fx(false);list()};
+const fx=on=>{g('dfw').style.display=on?'':'none';g('dfb').textContent=on?'× إلغاء الثابت':'+ إضافة ثابت';if(!on){g('dfx').value='';g('dfn').value=2}};g('dfb').onclick=()=>fx(g('dfw').style.display==='none'); const fresh=()=>{g('dfb').style.display=location.hash==='#ps-s'?'block':'none';fx(false);g('dpl').style.display=g('dt').value==='s'?'none':'flex';if(last!==location.hash&&location.hash.startsWith('#ps-')){last=location.hash;L=[];g('dls').innerHTML=o.innerHTML=''}};
 addEventListener('hashchange',()=>{show();fresh()});show();fresh();
 })();
 </script>
