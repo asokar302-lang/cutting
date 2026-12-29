@@ -61,7 +61,7 @@ main{padding-bottom:150px}
 .tabs button.on{background:none;color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
 .go{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));inset-inline-start:16px;width:auto;padding:14px 24px;border-radius:32px;z-index:8;font-size:1.05rem}
 .go::before{content:"▶  "}
-.sheet svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.sheet svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.22))}.sheet{overflow:hidden}.sheet .shead{margin:-12px -12px 12px;padding:10px 14px;background:linear-gradient(135deg,#1c1c22,#3a3a44);border-bottom:2px solid #cfae55}.sheet .shead b{color:#e6c66a}.sheet .shead span{color:#e8e8ee}.sheet .shead em{background:#cfae55;color:#1c1c22}
 .gbox .go{position:static;width:100%;padding:13px;border-radius:14px;box-shadow:0 4px 14px rgba(14,124,134,.35)}.gbox .go::before{content:none}
 #o1,#o2{scroll-margin-top:92px}
 .st{width:100%;border-collapse:collapse}.st td{padding:7px 4px;border-bottom:1px solid var(--bd)}.st td:last-child{font-weight:700;text-align:left;direction:ltr}
@@ -79,7 +79,7 @@ main{padding-bottom:150px}
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
-<header class="top"><div class="logo">▦</div><div><h1>تقسيم الألواح والأعواد</h1><p>وزّع القطع بأقل هدر · إصدار 22</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
+<header class="top"><div class="logo">▦</div><div><h1>تقسيم الألواح والأعواد</h1><p>وزّع القطع بأقل هدر · إصدار 29</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
 <div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
@@ -191,7 +191,7 @@ function shelfPack(parts,st,k,mode){
    its.forEach(i=>{if(sf.h-i.h>E){sh.free.push({x:i.x,y:i.y+i.h,w:i.w,h:sf.h-i.h});sh.nc++;sh.cl+=i.w}if(i.x+i.w<sh.W-E){sh.nc++;sh.cl+=sf.h}})});
   const l=sh.sf[sh.sf.length-1],ye=l.y+l.h;if(sh.H-ye>E)sh.free.push({x:0,y:ye,w:sh.W,h:sh.H-ye})});
  return{sheets,un}}
-const PAL=['#e0736b','#e3c15c','#8fd45f','#5fc3dc','#c58be0','#f09a52','#5fd0a2','#7d9be8','#e68fb7','#b5c94a'];
+const PAL=['#f0c396','#a8cbe6','#b5d9b4','#eab3bd','#d3c0e6','#f4da8a','#9ed8d2','#c3caec','#e7bba0','#cfdc98'];
 function mergeFree(fr){let a=fr.map(q=>({...q})),ch=true;
  while(ch){ch=false;
   for(let i=0;i<a.length&&!ch;i++)for(let j=i+1;j<a.length&&!ch;j++){const p=a[i],q=a[j],e=1e-6;
@@ -218,6 +218,7 @@ function mkSco(mode,parts){const spm=Math.min(...parts.map(p=>Math.min(p.w,p.h))
   frag=r=>r.sheets.reduce((t,s)=>{const m=mergeFree(s.free).filter(q=>q.w>1e-6&&q.h>1e-6);return t+m.length*1500+m.filter(q=>Math.min(q.w,q.h)<spm).length*1500},0);
  if(mode==1)return r=>base(r)+frag(r)-fill(r)*400;
  if(mode==2)return r=>base(r)+r.sheets.reduce((t,s)=>t+(s.nc||0)*4000+(s.cl||0)*2,0)-fill(r)*20;
+ if(mode==4)return r=>base(r)+r.sheets.reduce((t,s)=>t+(s.nc||0)*2500+(s.cl||0),0)+frag(r)-fill(r)*300;
  return r=>base(r)+r.sheets.reduce((t,s)=>t+new Set(s.items.map(i=>Math.min(i.w,i.h)+'x'+Math.max(i.w,i.h))).size,0)*40000+frag(r)-fill(r)*100}
 function drawBoards(best,parts,st){
  const used=best.sheets.reduce((t,s)=>t+s.items.reduce((a,i)=>a+i.w*i.h,0),0),tot=best.sheets.reduce((t,s)=>t+s.W*s.H,0),cost=best.sheets.reduce((t,s)=>t+s.p,0),mu=1e9,re=best.sheets.reduce((t,s)=>t+s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),0);
@@ -231,14 +232,14 @@ function drawBoards(best,parts,st){
  best.sheets.forEach((s,n)=>{
   const su=s.items.reduce((a,i)=>a+i.w*i.h,0),sr=s.free.filter(q=>Math.min(q.w,q.h)>=mu).reduce((a,q)=>a+q.w*q.h,0),m=Math.max(s.W,s.H)/200;
   const pct=(1-su/(s.W*s.H))*100,ex=s.W+m*5,ey=s.H+m*5;
-  h+=`<div class="sheet"><div class="shead"><b>لوح ${n+1}</b><span>${f(s.W)} × ${f(s.H)}</span><em>هدر ${f(pct)}%</em></div><div class="bar"><i style="width:${100-pct}%"></i></div><svg viewBox="${-m*3} ${-m*3} ${s.W+m*16} ${s.H+m*17}"><defs><pattern id="hz${n}" width="${m*5}" height="${m*5}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${m*5}" height="${m*5}" fill="var(--waste)"/><line x1="0" y1="0" x2="0" y2="${m*5}" stroke="var(--hatch)" stroke-width="${m*1.1}"/></pattern></defs><rect width="${s.W}" height="${s.H}" fill="url(#hz${n})" stroke="var(--ln)" stroke-width="${m*1.2}"/>`;
+  h+=`<div class="sheet"><div class="shead"><b>لوح ${n+1}</b><span>${f(s.W)} × ${f(s.H)}</span><em>هدر ${f(pct)}%</em></div><div class="bar"><i style="width:${100-pct}%"></i></div><svg viewBox="${-m*3} ${-m*3} ${s.W+m*16} ${s.H+m*17}"><defs><pattern id="hz${n}" width="${m*5}" height="${m*5}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${m*5}" height="${m*5}" fill="var(--waste)"/><line x1="0" y1="0" x2="0" y2="${m*5}" stroke="var(--hatch)" stroke-width="${m*1.1}"/></pattern><linearGradient id="sh${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient><linearGradient id="wd${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c49a6c"/><stop offset=".5" stop-color="#8d6239"/><stop offset="1" stop-color="#b58a5c"/></linearGradient></defs><rect x="${-m*2.4}" y="${-m*2.4}" width="${s.W+m*4.8}" height="${s.H+m*4.8}" rx="${m*2}" fill="url(#wd${n})"/><rect width="${s.W}" height="${s.H}" fill="url(#hz${n})"/>`;
   s.free.forEach(q=>{if(q.w<m*3||q.h<m*3)return;const fz=Math.min(m*6,q.w/5,q.h/3),lw=f(q.w).length,lh=f(q.h).length;
    h+=`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="var(--bg)" fill-opacity=".55" stroke="var(--hatch)" stroke-width="${m*.5}"/>`;
    if(q.w>fz*(lw*.62+1.5)&&q.h>fz*2)h+=`<text x="${q.x+q.w/2}" y="${q.y+fz*1.15}" font-size="${fz}" text-anchor="middle" fill="var(--mut)">${f(q.w)}</text>`;
    if(q.h>fz*(lh*.62+1.5)&&q.w>fz*2)h+=`<text transform="translate(${q.x+fz*1.15} ${q.y+q.h/2}) rotate(-90)" font-size="${fz}" text-anchor="middle" fill="var(--mut)">${f(q.h)}</text>`});
   s.items.forEach(i=>{const key=Math.min(i.w,i.h)+'x'+Math.max(i.w,i.h);if(!(key in hue))hue[key]=PAL[hi++%PAL.length];
    const tw=f(i.w),th=f(i.h),fz=Math.min(m*7,Math.min(i.w,i.h)/4.3,i.w/(tw.length*.62+2.6),i.h/(th.length*.62+2.6));
-   h+=`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" fill="${hue[key]}" stroke="var(--ln)" stroke-opacity=".7" stroke-width="${m*.6}"/>`;
+   h+=`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="${m*.8}" fill="${hue[key]}" stroke="#3b2a1a" stroke-opacity=".55" stroke-width="${m*.5}"/><rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="${m*.8}" fill="url(#sh${n})"/>`;
    if(fz>=m*2.4){h+=`<text x="${i.x+i.w/2}" y="${i.y+fz*1.2}" font-size="${fz}" text-anchor="middle" fill="#111" font-weight="600">${tw}</text><text transform="translate(${i.x+fz*1.2} ${i.y+i.h/2}) rotate(-90)" font-size="${fz}" text-anchor="middle" fill="#111" font-weight="600">${th}</text>`}
    else{const t=tw+'×'+th,fc=Math.min(i.h*.4,i.w/(t.length*.7));if(fc>m*2)h+=`<text x="${i.x+i.w/2}" y="${i.y+i.h/2}" font-size="${fc}" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="600">${t}</text>`}});
   h+=`<g stroke="var(--dim)" stroke-width="${m*.7}" fill="none"><path d="M0 ${ey}H${s.W}M0 ${ey-m*2}V${ey+m*2}M${s.W} ${ey-m*2}V${ey+m*2}M${ex} 0V${s.H}M${ex-m*2} 0H${ex+m*2}M${ex-m*2} ${s.H}H${ex+m*2}"/></g><text x="${s.W/2}" y="${ey+m*8}" font-size="${m*6}" text-anchor="middle" fill="var(--dim)">${f(s.W)}</text><text transform="translate(${ex+m*8} ${s.H/2}) rotate(-90)" font-size="${m*6}" text-anchor="middle" fill="var(--dim)">${f(s.H)}</text></svg></div>`;
@@ -249,7 +250,7 @@ function drawBoards(best,parts,st){
 
  return h}
 let OPT=[],OPTI=0,BUSY=false,LAST=null;
-const OPTN=['أقل هدر','أقل قطعات','ألواح نضيفة'],OPTD=['الألواح الأولى مقفولة والهدر متجمّع في آخر لوح.','أقل عدد قطعات في المنشار، يعني شغل أسرع.','كل لوح قطعه متشابهة المقاس، وأسهل في التنفيذ.'];
+const OPTN=['أقل هدر','أقل قطعات','ألواح نضيفة','عملي ★'],OPTD=['الألواح الأولى مقفولة والهدر متجمّع في آخر لوح.','أقل عدد قطعات في المنشار، يعني شغل أسرع.','كل لوح قطعه متشابهة المقاس، وأسهل في التنفيذ.','بيوازن بين أقل ألواح وأقل قص وهدر متجمّع، وبياخد وقت تفكير أطول.'];
 function showOpt(i){OPTI=i;const o=$('#o1'),x=OPT[i];if(!x)return;
  const cuts=x.sol.sheets.reduce((t,s)=>t+(s.nc||0),0);
  let b='<div class="opts">'+OPT.map((y,j)=>`<button class="${j==i?'on':''}" onclick="showOpt(${j})">خيار ${j+1}<small>${OPTN[j]}</small></button>`).join('')+'</div>';
@@ -260,14 +261,15 @@ async function runBoards(more){
  const st=read('bs').filter(s=>s[0]>0&&s[1]>0).map(([w,h,n,p])=>({w,h,n:n||999,p}));const o=$('#o1');
  if(!parts.length||!st.length){o.innerHTML='<div class="warn">أدخل قطعة واحدة على الأقل ولوحًا واحدًا على الأقل.</div>';return}
  BUSY=true;
- try{const key=JSON.stringify([parts,st,k]),T1=Math.min(2500,700+parts.length*12)*(more?3:1),TBs=[T1,T1*.5,T1*.5],tot=T1*2;let dn=0;
+ try{const key=JSON.stringify([parts,st,k]),T1=Math.min(2500,700+parts.length*12)*(more?3:1),TBs=[T1,T1*.5,T1*.5,T1*2],tot=T1*4;let dn=0;
   o.innerHTML='<div class="card"><p class="note">'+(more?'بفكّر أكتر…':'جاري التفكير…')+' ثواني</p><div class="bar"><i id="pb" style="width:0"></i></div></div>';o.scrollIntoView({behavior:'smooth',block:'start'});
   const res=[];
-  for(let m=1;m<=3;m++){const r=await solveMode(parts,st,k,mkSco(m,parts),TBs[m-1],p=>{const pb=$('#pb');if(pb)pb.style.width=Math.min(100,(dn+Math.min(1,p)*TBs[m-1])/tot*100)+'%'});dn+=TBs[m-1];
+  for(let m=1;m<=4;m++){const r=await solveMode(parts,st,k,mkSco(m,parts),TBs[m-1],p=>{const pb=$('#pb');if(pb)pb.style.width=Math.min(100,(dn+Math.min(1,p)*TBs[m-1])/tot*100)+'%'});dn+=TBs[m-1];
    const pv=OPT[m-1];res.push(more&&pv&&pv.key==key&&pv.sc<=r.sc?pv:{sol:r.sol,sc:r.sc,key})}
+  {const sc4=mkSco(4,parts);res.slice(0,3).forEach(x=>{const v=sc4(x.sol);if(v<res[3].sc)res[3]={sol:x.sol,sc:v,key}})}
   const sig=x=>x.sol.sheets.map(s=>Math.round(s.items.reduce((a,i)=>a+i.w*i.h,0))+':'+(s.nc||0)).join(',');
   res.forEach((x,j)=>{x.same=0;for(let z=0;z<j;z++)if(sig(res[z])==sig(x)){x.same=z+1;break}});
-  OPT=res;LAST={parts,st};showOpt(more?OPTI:0)}finally{BUSY=false}}
+  OPT=res;LAST={parts,st};showOpt(more?OPTI:3)}finally{BUSY=false}}
 
 
 /* أعواد: ترتيب تنازلي + أفضل ملاءمة */
@@ -375,16 +377,16 @@ const sect=S('<path d="M30 15h25v15H42v40h36V50H65V35h30v50H30z" fill="#b0bec5"/
 // لإضافة قسم أو قطاع جديد: سطر واحد هنا  [العنوان، الصورة، الصفحة]  (من غير صفحة = قريبًا)
 const P={home:{t:'ورشتي',i:[['التخصيمات',win(1),'deds'],['تقسيم الألواح والأعواد',bars,'cut']]},
 cut:{up:'home',t:'تقسيم الألواح والأعواد',i:[['تقسيم الألواح',bars,'boards'],['تقسيم الأعواد',bars,'rods']]},
-deds:{up:'home',t:'التخصيمات',i:[['أبواب ونوافذ',win(0),'doors'],['مطابخ',kit]]},
+deds:{up:'home',t:'التخصيمات',i:[['أبواب ونوافذ',win(0),'doors'],['مطابخ',kit,'kit']]},
 doors:{up:'deds',t:'أبواب ونوافذ',i:[['منزلق (جرار)',win(1),'sl'],['مفصلي',win(0),'hg']]},
 sl:{up:'doors',t:'قطاعات الجرار',i:[['بي إس صغير',sect,'ps-s'],['بي إس كبير',sect,'ps-b'],['مكسيم E-777',sect,'ps-m']]},
-hg:{up:'doors',t:'قطاعات المفصلي',i:[['بي إس صغير',sect,'ps-h'],['بي إس كبير',sect,'ps-bh']]}};
-const up={boards:'cut',rods:'cut','ps-s':'sl','ps-h':'hg','ps-bh':'hg','ps-b':'sl','ps-m':'sl'};
+hg:{up:'doors',t:'قطاعات المفصلي',i:[['بي إس صغير',sect,'ps-h'],['بي إس كبير',sect,'ps-bh'],['مكسيم E-777',sect,'ps-mh'],['مكسيم E-47',sect,'ps-m7']]}};
+const up={boards:'cut',rods:'cut','ps-s':'sl','ps-h':'hg','ps-bh':'hg','ps-mh':'hg','ps-m7':'hg','ps-b':'sl','ps-m':'sl'};
 const go=v=>location.hash=v==='home'?'':v;
-let big=false,mx=false;
+let big=false,mx=false,m7=false;
 const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';const ps=v.startsWith('ps-');const cv=v==='boards'||v==='rods';m.dataset.v=cv?'cut':ps?'ps':v==='home'?'home':'menu';
 if(P[v]){n.innerHTML=`<h2>${P[v].t}</h2>`;P[v].i.forEach(([t,pic,to])=>{const b=document.createElement('button');b.innerHTML=pic+t+(to?'':'<small>قريبًا</small>');b.disabled=!to;b.onclick=()=>go(to);n.append(b)})}
-if(ps){big=v==='ps-b'||v==='ps-bh';mx=v==='ps-m';g('pst').textContent=mx?'مكسيم E-777':big?'بي إس كبير':'بي إس صغير';g('dt').disabled=mx;g('dt').value=v==='ps-h'||v==='ps-bh'?'h':'s';type()}
+if(ps){big=v==='ps-b'||v==='ps-bh';m7=v==='ps-m7';mx=v==='ps-m'||v==='ps-mh'||m7;g('pst').textContent=m7?'مكسيم E-47':mx?'مكسيم E-777':big?'بي إس كبير':'بي إس صغير';g('dt').disabled=mx;g('dt').value=v==='ps-h'||v==='ps-bh'||v==='ps-mh'||m7?'h':'s';type()}
 const gr=document.querySelector('.gear');if(gr)gr.style.display=cv?'':'none';if(cv){tab(v==='rods'?2:1);document.querySelector('.tabs').style.display='none'}bk.onclick=()=>go(P[v]?P[v].up:up[v]);scrollTo(0,0)};
 
 const P3='<path d="M10 45V20h25v-12h14v30h22V8h14v30h12V15"/>',sv=(v,b)=>`<svg viewBox="${v}" fill="none" stroke="currentColor" stroke-width="2.5">${b}</svg>`;
@@ -397,7 +399,7 @@ const box=g('bars');box.innerHTML='';box.style.display=withBar?'':'none';
 const ask=(i)=>{const x=prompt('مقاس البار بالسنتيمتر (0 للحذف)',i<0?'':barL[i]);if(x===null)return;const v=parseFloat(x);if(v>0){i<0?barL.push(v):barL[i]=v;sel=v}else if(v===0&&i>=0&&barL.length>1){barL.splice(i,1)}if(!barL.includes(sel))sel=barL[0];drawBar()};
 barL.forEach((v,i)=>{const d=document.createElement('div'),b=document.createElement('button'),e=document.createElement('button');b.type=e.type='button';b.className=v===sel?'on':'';b.innerHTML=sv('0 0 60 90','<path d="M18 8h14v18q16 22 0 44v12H20"/>')+v+' سم';b.onclick=()=>{sel=v;drawBar()};e.textContent='✎ تعديل';e.onclick=()=>ask(i);d.append(b,e);box.append(d)});
 const add=document.createElement('button');add.type='button';add.textContent='+ إضافة';add.onclick=()=>ask(-1);box.append(add)};
-const type=()=>{const s=g('dt').value==='s';g('dn').innerHTML=(s?(mx?[2,3,3.2,4]:[2,4]):big?[1,2,3,4]:[1,2,4]).map(v=>`<option value="${v}">${mx&&v===3?'3 ضلف / 3 سكك':v===3.2?'3 ضلف / سكتين':v}</option>`).join('');g('dn').value=2;drawBar();g('do').innerHTML=''};
+const type=()=>{const s=g('dt').value==='s';g('dn').innerHTML=(s?(mx?[2,3,3.2,4]:[2,4]):big||mx?[1,2,3,4]:[1,2,4]).map(v=>`<option value="${v}">${mx&&v===3?'3 ضلف / 3 سكك':v===3.2?'3 ضلف / سكتين':v}</option>`).join('');g('dn').value=2;drawBar();g('do').innerHTML=''};
 g('dt').onchange=type;g('dn').onchange=()=>{const e=g('dfll');if(e)e.style.display=big&&g('dt').value==='h'&&['1','4'].includes(g('dn').value)?'flex':'none'};g('bc').onchange=()=>g('do').innerHTML='';type();
 let L=[],last='';
 g('dgo').textContent='+ إضافة المقاس';
@@ -409,43 +411,85 @@ R.C.push(['الثابت',W,2*q],['الثابت',F,2*q],['المشترك',W-23,q]
 const v=+g('da').value*10;if(g('bc').checked&&v>0)R.C.push(['البار',H+v,2*q],['البار',W+v,2*q]);
 R.A.push(['الثابت',W,F,q]);R.G.push([gw,gh,(n+1)*q]);R.ok=R.ok&&gw>0&&gh>33;return R}
 function calcS(it){const{s,big,k,q,p}=it,W=it.W*10,H=it.H*10,a=!it.nb&&withBar&&g('bc').checked?g('da').value*20+20:0,C=[],A=[],G=[];
+const e=!!it.mx&&!s,v=e&&!!it.v47;
 const c=(n,l,m)=>C.push([n,l,m*q]),as=(n,w,h,m)=>A.push([n,w,h,m*q]);
-if(it.mx){const lw=(W+(it.r2?-13:{2:12,3:54,4:76}[k]))/k,lh=H-58,ww=k===2?(W+5)/2:it.r2?(W+13)/3:k===3?lw:(W+60)/4,ns=k===2||it.r2?1:2,fn=k===3&&!it.r2?'حلق 3 سكة':a?'حلق ببار':'حلق بدون بار',x=k===3&&!it.r2?0:a;
+if(it.mx&&s){const lw=(W+(it.r2?-13:{2:12,3:54,4:76}[k]))/k,lh=H-58,ww=k===2?(W+5)/2:it.r2?(W+13)/3:k===3?lw:(W+60)/4,ns=k===2||it.r2?1:2,fn=k===3&&!it.r2?'حلق 3 سكة':a?'حلق ببار':'حلق بدون بار',x=k===3&&!it.r2?0:a;
 c(fn,H+x,2);c(fn,W+x,2);as('الحلق',W,H,1);c('الضلفة',lh,2*k);c('الضلفة',lw,2*k);c('السلك',H-52,2*ns);c('السلك',ww,2*ns);c('السكينة',H-56,k===2||it.r2?2:4);if(k===4||it.r2)c('التقابل',H-56,1);
 as('الضلفة',lw,lh,k);as('ضلفة السلك',ww,H-52,ns);G.push([lw-115,lh-115,k*q]);return{C,A,G,ok:lw>115&&lh>115}}
-const lw=s?(W+(big?(k===2?-24:30):(k===2?5:65)))/k:k===1?W-42:k===2?(W-48)/2:k===3?(W-54)/3:it.fl?(W-102)/4:(W-64)/4, lh=H-(s?(big?95:65):42);
+const lw=v?(W-[45,52,57,67][k-1])/k:e?(k===1?W-38:k===2?(W-44)/2:k===3?(W-50)/3:(W-60)/4):s?(W+(big?(k===2?-24:30):(k===2?5:65)))/k:k===1?W-42:k===2?(W-48)/2:k===3?(W-54)/3:it.fl?(W-102)/4:(W-64)/4, lh=H-(v?45:e?38:s?(big?95:65):42);
 c('الحلق',H+a,2);c('الحلق',W+a,2);as('الحلق',W,H,1);
 if(s){const ww=k===2&&!big?(W+1)/2:lw;c('الضلفة',lh,2*k);c('الضلفة',lw,2*k);c('السلك',lh,k);c('السلك',ww,k);c('السكينة',lh,k);if(k===4)c('التقابل',lh,1);
 as('الضلفة',lw,lh,k);as('ضلفة السلك',ww,lh,k/2);G.push([lw-(big?125:110),lh-(big?125:110),k*q])}
 else{c('Z صغير',lh,2*k);c('Z صغير',lw,2*k);as('ضلفة Z',lw,lh,k);let iw=lw,ih=lh;
-const pf=(it.pf||0)*10,gh=pf-5;const cut=pf?pf+32:0;ih=lh-cut;if(p){iw=lw-77;ih=lh-77-cut;c('Z صغير',ih,2*k);c('Z صغير',iw,2*k);c('السلك الثابت',ih-10,2*k);c('السلك الثابت',iw-10,2*k);as('ضلفة الباندا',iw,ih,k);as('السلك الثابت',iw-10,ih-10,k)}
-if(it.fl&&k>1)c('السؤاس',lh-12,k-1);else if(k>1)c('مرد الضلفة',lh-62,k-1);c('الباكتة',ih-(it.fl&&k>1?89:127),2*k);c('الباكتة',iw-(it.fl&&k>1?127:89),2*k);G.push([iw-94-(it.fl&&k>1?.01:0),ih-94,k*q]);if(pf){const gw=lw-94;c('السؤاس',lw-89,k);c('الباكتة',gw+5,2*k);c('الباكتة',gh-33,2*k);G.push([gw,gh,k*q])}}
+const pf=(it.pf||0)*10,gh=pf-5;const cut=pf?pf+32:0;ih=lh-cut;if(p){const d=v?80.6:e?69:77;iw=lw-d;ih=lh-d-cut;c('Z صغير',ih,2*k);c('Z صغير',iw,2*k);c('السلك الثابت',ih-10,2*k);c('السلك الثابت',iw-10,2*k);as('ضلفة الباندا',iw,ih,k);as('السلك الثابت',iw-10,ih-10,k)}
+if(it.fl&&k>1)c('السؤاس',lh-12,k-1);else if(k>1)c('مرد الضلفة',lh-62,k-1);c('الباكتة',ih-(v?135:e?(p?124:123):it.fl&&k>1?89:127),2*k);c('الباكتة',iw-(v?(p?93:92):e?(p?82:81):it.fl&&k>1?127:89),2*k);const gd=e?(p?87:86):94;G.push([iw-(v?(p?98:97):gd)-(it.fl&&k>1?.01:0),ih-(v?98:gd),k*q]);if(pf){const gw=lw-(v?97:e?86:94);c('السؤاس',lw-(v?92:e?81:89),k);c('الباكتة',gw+5,2*k);c('الباكتة',gh-(e?37:33),2*k);G.push([gw,gh,k*q])}}
 return{C,A,G,ok:G.every(x=>x[0]>0&&x[1]>33)}}
 const group=rows=>{const m={};rows.forEach(r=>{const key=r.slice(0,-1).join('|');m[key]?m[key][r.length-1]+=r[r.length-1]:m[key]=[...r]});return Object.values(m)};
 const ml=x=>(x[1]+((L[0].mx&&x[0]==='حلق ببار')||(acc()&&x[0]==='الحلق'&&withBar&&g('bc').checked)?g('da').value*20:x[0]==='الحلق'&&L.every(i=>!i.s&&i.big)&&!(withBar&&g('bc').checked)?108:0))*x[2];
-const acc=()=>L[0].mx||L.every(i=>i.s&&!i.big);
+const acc=()=>(L[0].mx&&L[0].s)||L.every(i=>i.s&&!i.big);
 function report(t){const R=L.map(calc),C=group(R.flatMap(r=>r.C)),G=group(R.flatMap(r=>r.G)),names=[...new Set(C.map(x=>x[0]))];let h='';
 if(t===0)h=names.concat().length&&[...new Set(R.flatMap(r=>r.A.map(x=>x[0])))].map(n=>T('تجميع '+n,['المقاس (سم)','العدد'],group(R.flatMap(r=>r.A).filter(x=>x[0]===n)).map(x=>[`<bdi dir="ltr">${f(x[1])} × ${f(x[2])}</bdi>`,x[3]]))).join('');
-if(t===1)h=names.map(n=>T('تقطيع '+n+(L[0].mx?({'حلق ببار':' — e-77701','الضلفة':' — e-77702','السلك':' — e-77704','السكينة':' — e-77705'}[n]||''):''),['المقاس (سم)','العدد'],C.filter(x=>x[0]===n).sort((a,b)=>b[1]-a[1]).map(x=>[f(x[1]),x[2]]))).join('');
+if(t===1)h=names.map(n=>T('تقطيع '+n+(L[0].mx?(L[0].v47?{'الحلق':' — e-4701','Z صغير':' — e-4702','مرد الضلفة':' — e-4711','الباكتة':' — e-37012'}:L[0].s?{'حلق ببار':' — e-77701','الضلفة':' — e-77702','السلك':' — e-77704','السكينة':' — e-77705'}:{'الحلق':' — e-3702','Z صغير':' — e-3704','مرد الضلفة':' — e-3708','الباكتة':' — e-37012'})[n]||'':''),['المقاس (سم)','العدد'],C.filter(x=>x[0]===n).sort((a,b)=>b[1]-a[1]).map(x=>[f(x[1]),x[2]]))).join('');
 if(t===2)h=T('الزجاج',['المقاس (سم)','العدد'],G.map(x=>[`<bdi dir="ltr">${f(x[0])} × ${f(x[1])}</bdi>`,x[2]]));
 if(t===3)h=T('تقرير الخامات',['البيان','الإجمالي'],names.map(n=>[n,(C.filter(x=>x[0]===n).reduce((s,x)=>s+ml(x),0)/1000).toFixed(1)+' متر']).concat([['مساحة الزجاج',(G.reduce((s,x)=>s+x[0]*x[1]*x[2],0)/1e6).toFixed(1)+' م²'],['مساحة الشبابيك',L.reduce((s,i)=>s+i.W*i.H*i.q,0/1)/1e4+' م²']]));
-if(t===3&&L[0].mx){const wt={'حلق ببار':7.8,'حلق بدون بار':6.5,'حلق 3 سكة':7.8,'الضلفة':4.5,'السلك':3.9,'السكينة':1.9,'التقابل':4.5};let s=0;const rows=names.map(n=>{const m=C.filter(x=>x[0]===n).reduce((a,x)=>a+ml(x),0)/1000,kg=m*wt[n]/6.5;s+=kg;return[n,m.toFixed(1),kg.toFixed(1)]});h+=T('الوزن التقريبي (العود 6.5 م)',['البيان','متر','كجم'],rows.concat([['الإجمالي','',s.toFixed(1)]]))}
+if(t===3&&L[0].mx&&L[0].s){const wt={'حلق ببار':7.8,'حلق بدون بار':6.5,'حلق 3 سكة':7.8,'الضلفة':4.5,'السلك':3.9,'السكينة':1.9,'التقابل':4.5};let s=0;const rows=names.map(n=>{const m=C.filter(x=>x[0]===n).reduce((a,x)=>a+ml(x),0)/1000,kg=m*wt[n]/6.5;s+=kg;return[n,m.toFixed(1),kg.toFixed(1)]});h+=T('الوزن التقريبي (العود 6.5 م)',['البيان','متر','كجم'],rows.concat([['الإجمالي','',s.toFixed(1)]]))}
 if(t===3&&acc()){const N=['زاوية تجميع','طقم عجل','سكاك جنب','سكاك أكرة','سكاك 4 درفة','زاوية صاج للحلق','زاوية صاج للدرفة','دليل السكينة','مانع ارتجاج','طقم تجميع سلك'],V={2:[12,1,1,1,0,4,16,1,1,1],3:[16,1.5,1,1,0,4,24,1.5,1,2],r2:[16,1.5,.5,.5,1,4,24,1.5,1,1],4:[20,2,1,1,1,4,32,2,1,2]},S=N.map(()=>0);let br=0,gl=0,fr=0;
 R.forEach((r,i)=>{const it=L[i];V[it.r2?'r2':it.k].forEach((v,j)=>S[j]+=v*it.q);r.C.forEach(x=>{if(x[0]==='الضلفة')br+=2*x[1]*x[2];if(!it.F&&(x[0].startsWith('حلق')||x[0]==='الحلق'))fr+=ml(x);if(it.F&&x[0]==='الثابت')fr+=x[1]*x[2]});(it.F?r.G.slice(0,-1):r.G).forEach(x=>gl+=.91*2*(x[0]+x[1])*x[2])});
 const u=(x,s)=>(x/1000).toFixed(1)+' '+s;
 const AR=N.map((n,j)=>[n,S[j]]).filter(x=>x[1]>0),fz=L.reduce((a,i)=>a+(i.F?4*i.q:0),0);if(fz)AR.splice(4,0,['زاوية تجميع الثابت',fz]);
 h+=T('تقرير الإكسسوارات',['البيان','العدد'],AR.concat([['فرش 7×10',u(br,'متر')],['كاوتش 3 خط',u(gl,'متر')],['كاوتش بار',u(fr,'متر')],['كاوتش زجاج',Math.max(1,gl/10000).toFixed(1)+' لفة'],['كاوتش سلك','1 لفة']]))}
 if(t===3&&L.every(i=>!i.s&&i.big)){const N=['زاوية تجميع','مفصلات','أكرة سابليونة','ذراع قلاب','ضفدعة','ترباس جنب','طبة مرد الدرفة','زاوية صاج للحلق'],S=N.map(()=>0);L.forEach(i=>{const k=i.k,n=i.fl?0:1;[4+4*k,2*k*n,n,i.fl?(k===1?2:k):0,i.fl?(k===1?2:k):0,2*(k-1)*n,(k-1)*n,4].forEach((v,j)=>S[j]+=v*i.q)});const fm=(C.filter(x=>x[0].startsWith('الحلق')).reduce((a,x)=>a+ml(x),0)/1000).toFixed(1)+' متر';h+=T('تقرير الإكسسوارات',['البيان','العدد'],N.map((n,j)=>[n,S[j]]).filter(x=>x[1]>0).concat([['كاوتش بار',fm],['كاوتش مركزي',fm],['كاوتش زجاج','1 لفة']]))}
+if(t===3&&L[0].mx&&!L[0].s&&!L[0].v47){const wt={'الحلق':5.2,'Z صغير':5.9,'السؤاس':4.5,'الباكتة':1.3};let s=0;const rows=names.filter(n=>wt[n]).map(n=>{const m=C.filter(x=>x[0]===n).reduce((a,x)=>a+ml(x),0)/1000,kg=m*wt[n]/6.5;s+=kg;return[n,m.toFixed(1),kg.toFixed(1)]});h+=T('الوزن التقريبي (العود 6.5 م)',['البيان','متر','كجم'],rows.concat([['الإجمالي (بدون المرد والسلك)','',s.toFixed(1)]]))}
 if(t===4)h=R.map((r,i)=>T(`شباك ${L[i].W} × ${L[i].H} (عدد ${L[i].q})`,['البيان','المقاس (سم)','العدد'],r.A.map(x=>[x[0],`<bdi dir="ltr">${f(x[1])} × ${f(x[2])}</bdi>`,x[3]]).concat(L[i].mx?r.C.filter(x=>x[0]==='السكينة'||x[0]==='التقابل').map(x=>[x[0],f(x[1]),x[2]]):[]).concat(L[i].fl&&L[i].k===4?[['السلك الثابت',`<bdi dir="ltr">${f(r.A[1][1])} × ${f(r.A[1][2])}</bdi>`,L[i].q]]:[]).concat(r.G.map(x=>['الزجاج',`<bdi dir="ltr">${f(x[0])} × ${f(x[1])}</bdi>`,x[2]])))).join('');
 g('drp').innerHTML=h;g('drp').scrollIntoView()}
 function list(){o.innerHTML='';const b=g('dls');b.innerHTML=L.map((i,n)=>`<p>${i.W} × ${i.H} — ${i.k} ضلفة${i.r2?' / سكتين':''}${i.p?' + باندا':''}${i.fl?' قلاب':''}${i.F?' + ثابت '+i.F:''}${i.pf?' + ثابت داخلي '+i.pf:''} — عدد ${i.q} <a data-n="${n}" style="color:var(--ac)">✕ حذف</a></p>`).join('');
 b.querySelectorAll('a').forEach(a=>a.onclick=()=>{L.splice(+a.dataset.n,1);list()});if(!L.length)return;
-o.innerHTML='<div id="dmn"></div><div id="drp"></div>';['تقرير التجميع','تقرير التقطيع','تقرير الزجاج','تقرير الخامات','تقرير التشطيب'].forEach((t,i)=>{const x=document.createElement('button');x.className='rb';x.textContent=t;x.onclick=()=>report(i);o.querySelector('#dmn').append(x)})}
-g('dgo').onclick=()=>{const s=g('dt').value==='s',it={s,big,mx,r2:+g('dn').value===3.2,k:Math.floor(+g('dn').value),W:+g('dw').value,H:+g('dh').value,q:Math.floor(+g('dq').value),p:!s&&g('dpn').checked};if(s&&!mx&&!big){it.F=Math.max(0,+g('dfx').value||0);it.n=Math.max(0,Math.floor(+g('dfn').value||0))}if(!s&&big){it.pf=Math.max(0,+g('dfx').value||0);it.fl=(it.k===1||it.k===4)&&g('dfl').checked;}
+o.innerHTML='<div id="dmn"></div><div id="drp"></div>';['تقرير التجميع','تقرير التقطيع','تقرير الزجاج','تقرير الخامات','تقرير التشطيب'].forEach((t,i)=>{const x=document.createElement('button');x.className='rb';x.textContent=t;x.onclick=()=>ayah(JSON.stringify(L),()=>report(i));o.querySelector('#dmn').append(x)})}
+g('dgo').onclick=()=>{const s=g('dt').value==='s',it={s,big,mx,v47:m7,r2:+g('dn').value===3.2,k:Math.floor(+g('dn').value),W:+g('dw').value,H:+g('dh').value,q:Math.floor(+g('dq').value),p:!s&&g('dpn').checked};if(s&&!mx&&!big){it.F=Math.max(0,+g('dfx').value||0);it.n=Math.max(0,Math.floor(+g('dfn').value||0))}if(!s&&(big||mx)){it.pf=Math.max(0,+g('dfx').value||0);it.fl=big&&(it.k===1||it.k===4)&&g('dfl').checked;}
 if(!(it.W>0&&it.H>0&&it.q>0&&calc(it).ok)){alert('اكتب عرض وارتفاع وعدد صحيح ومناسب');return}L.push(it);g('dw').value=g('dh').value=g('dfx').value='';g('dq').value=1;fx(false);list()};
-const fx=on=>{g('dfw').style.display=on?'':'none';g('dfb').textContent=on?'× إلغاء الثابت':'+ إضافة ثابت';if(!on){g('dfx').value='';g('dfn').value=2}};g('dfb').onclick=()=>fx(g('dfw').style.display==='none'); const fresh=()=>{const h=location.hash==='#ps-bh';g('dfb').style.display=h||location.hash==='#ps-s'?'block':'none';g('dfx').parentNode.firstChild.textContent=h?'ارتفاع الثابت داخل الدرفة (سم)':'ثابت علوي أو سفلي (سم)';g('dfn').parentNode.style.display=h?'none':'';fx(false);g('dfl').checked=false;g('dn').onchange();g('dpl').style.display=g('dt').value==='s'?'none':'flex';if(last!==location.hash&&location.hash.startsWith('#ps-')){last=location.hash;L=[];g('dls').innerHTML=o.innerHTML=''}};
+const fx=on=>{g('dfw').style.display=on?'':'none';g('dfb').textContent=on?'× إلغاء الثابت':'+ إضافة ثابت';if(!on){g('dfx').value='';g('dfn').value=2}};g('dfb').onclick=()=>fx(g('dfw').style.display==='none'); const fresh=()=>{const h=location.hash==='#ps-bh'||location.hash==='#ps-mh'||location.hash==='#ps-m7';g('dfb').style.display=h||location.hash==='#ps-s'?'block':'none';g('dfx').parentNode.firstChild.textContent=h?'ارتفاع الثابت داخل الدرفة (سم)':'ثابت علوي أو سفلي (سم)';g('dfn').parentNode.style.display=h?'none':'';fx(false);g('dfl').checked=false;g('dn').onchange();g('dpl').style.display=g('dt').value==='s'?'none':'flex';if(last!==location.hash&&location.hash.startsWith('#ps-')){last=location.hash;L=[];g('dls').innerHTML=o.innerHTML=''}};
 addEventListener('hashchange',()=>{show();fresh()});show();fresh();
 })();
+</script>
+<script>(()=>{
+const d=document,box=d.createElement('div');box.id='kit';box.hidden=true;d.body.append(box);
+let S={dw:25,dh:25,cl:2,prof:'ضبل عدل',b1:'130*280',b2:'130*280',b3:'130*280',depth:'متقارب',back:'تسقيط',type:'وحدة كاملة',asm:'عدل',drw:'مشطوف 45',shelf:'علبة SK'},step=0;
+try{Object.assign(S,JSON.parse(localStorage.getItem('kit')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('kit',JSON.stringify(S))}catch(e){}};
+const IC={"ضبل عدل": "M4 12h56v18H4zM4 12v-5h6v5M16 12v4M48 12v4M16 30v-4M48 30v-4", "ضبل دوران": "M4 30V18Q4 8 16 8h44v22zM20 8v5M44 8v5", "درفة 3D": "M4 34h56V24H4zM24 24V12L6 18M24 12l20-8h8v8H28", "درفة H1": "M4 30V8h12v6h20l16 6h8v10zM44 30v-10", "كلاسيك": "M4 30V8h44v10h12v12zM36 8v6M12 30v-5", "نيوكلاسيك": "M4 30V20h6l6-8h28l6 8q10 0 10 6v4z", "استار": "M4 30V20q10-16 24-8q4-6 8 0t8 2q4 6 16 8v8z", "8 سم": "M4 8h8q2 10 14 10l6-6h28v18H16q-2-12-12-14zM32 30V14", "دورال": "M4 30V16h10Q32 4 50 16h10v14zM4 22h8M52 22h8", "متقارب": "M10 6v28M22 6v28M12 20h8m-4-3l4 3-4 3", "متباعد": "M6 6v28M56 6v28M10 20h42M14 16l-4 4 4 4M48 16l4 4-4 4", "تسقيط": "M8 4v32h10M56 4v32H46M16 8h32v26H16z", "لطش": "M8 8h48v28M8 8v28M6 4h52v4H6z", "تسقيط خارجي": "M12 8h40v28M12 8v28M4 4h56v6H4z", "وحدة كاملة": "M4 8h40v26H4zM4 8l10-6h40l-10 6M54 2v26l-10 6M24 8v26M20 18v6M28 18v6", "وش رخام": "M2 6h60v7H2zM8 13h48v23H8zM32 13v23M12 9l10 2M36 8l14 2", "عدل": "M6 6h52v10H16v20H6zM16 6v10", "رأس حربة": "M6 6h52v10H16v20H6zM6 6l10 10", "مشطوف 45": "M8 6h48v28H8zM8 6l10 8h28l10-8M18 14v20M46 14v20", "علبة SK": "M10 12h44v16H10zM16 18h32v4H16z", "قطاع رف": "M4 16h56v7H14v8H4z", "مطبخ مسطحات خشبية 18 مم": "M8 4h48v32H8zM14 12q18-8 36 0M14 22q18-8 36 0M14 32q18-8 36 0", "مطبخ مكسيم 18 مم": "M8 4h48v32H8zM32 4v32M8 36L32 4M56 36L32 4", "مطبخ ألومنيوم 2.5*2.5": "M20 8h24v24H20zM24 12h16v16H24z", "مطبخ ألفا 40": "M14 6h36v10H38v18H26V16H14z", "مطبخ ألومنيوم 3*3": "M16 6h32v28H16zM21 11h22v18H21zM48 16h6", "مطبخ ألومنيوم 4*4": "M12 3h40v34H12zM18 9h28v22H18zM12 3l6 6M52 3l-6 6M12 37l6-6M52 37l-6-6", "الوش كله مفرد": "M4 8h40v26H4zM4 8l10-6h40l-10 6M54 2v26l-10 6M9 13h30v16H9z", "العمق كله متقارب": "M4 8h40v26H4zM4 8l10-6h40l-10 6M54 2v26l-10 6M46 12l8-6M46 18l8-6", "عوارض الظهر متقارب": "M4 8h40v26H4zM4 8l10-6h40l-10 6M54 2v26l-10 6M14 2v24h40M16 6h36", "قوائم الظهر متقارب": "M4 8h40v26H4zM4 8l10-6h40l-10 6M54 2v26l-10 6M14 2v24h40M18 4v20M50 4v20", "العرض": "M6 6h52v18H6zM6 33h52M11 29l-5 4 5 4M53 29l5 4-5 4", "الارتفاع": "M26 4h30v32H26zM12 4v32M8 9l4-5 4 5M8 31l4 5 4-5", "خلوص": "M6 4v32M58 4v32M16 8h32v24H16zM7 20h8M49 20h8", "سماكة": "M6 8h52v6H6zM6 24h52v12H6z", "مقبض": "M8 4h48v32H8zM8 12h48M20 8h24", "ألواح": "M6 4h34v26H6zM14 10h34v26H14z", "العلبة": "M4 8h40v26H4zM4 8l10-6h40l-10 6M54 2v26l-10 6", "الظهرية": "M10 4h44v32H10zM18 10h28v20H18z", "النوع": "M8 6h20v28H8zM44 10a12 12 0 1 0 .1 0", "الدرج": "M6 10h52v22H6zM24 17h16", "الرف": "M6 4v32M58 4v32M6 14h52M6 26h52", "العمق": "M8 34V10h30v24zM38 34l18-12V2L38 10M8 10L26 2h30", "أنواع": "M4 8h40v26H4zM4 8l10-6h40l-10 6M54 2v26l-10 6"};
+const ic=t=>{const k=IC[t]?t:['العرض','الارتفاع','خلوص','سماكة','مقبض','ألواح','الظهرية','العلبة','العمق','الدرج','الرف','أنواع','النوع','التجميع'].find(w=>t.includes(w));return`<svg class="ki" viewBox="0 0 64 40" aria-hidden="true"><path d="${IC[k==='التجميع'?'عدل':k]||IC['العلبة']}"/></svg>`};
+const card=(t,h)=>`<div class="card"><h2>${ic(t)}${t}</h2>${h}</div>`;
+const pick=(k,l)=>`<div class="kp">${l.map(v=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${ic(v)}<span>${v}</span></button>`).join('')}</div>`;
+const range=(k,t,max)=>card(t,`<b data-o="${k}">${S[k]} مم</b><input type="range" min="0" max="${max}" value="${S[k]}" data-r="${k}">`);
+const check=(k,t,n)=>`<div class="card"><label class="kc"><input type="checkbox" data-c="${k}" ${S[k]?'checked':''}>${ic(t)}<span><b>${t}</b><small>${n}</small></span></label></div>`;
+const sizes=(k,t)=>card(t,`<select data-s="${k}">${['130*280','122*244','183*366','210*280'].map(v=>`<option ${S[k]===v?'selected':''}>${v}</option>`).join('')}</select>`);
+const pages=[
+['إعدادات الدرف والحشو',()=>range('dw','تخصيم عرض الدرف (+ من الداخل)',100)+range('dh','تخصيم ارتفاع الدرف (+ من الداخل)',100)+check('thick','سماكة مختلفة للأرضيات والأرفف','فصلها عن الأجناب والظهريات في تقرير الحشو')+range('cl','خلوص حشو الوحدات',5)+check('handle','مقبض بيلت إن','خصم المقبض من ارتفاع الدرف')+card('أنواع الدرف المتاحة',pick('prof',['ضبل عدل','ضبل دوران','درفة 3D','درفة H1','كلاسيك','نيوكلاسيك','استار','8 سم','دورال']))],
+['مقاسات الألواح (سم)',()=>sizes('b1','ألواح الدواخل')+sizes('b2','ألواح الدرف - لون أساسي')+sizes('b3','ألواح الدرف - لون ثانوي')],
+['تفاصيل وتجميع الوحدة',()=>card('تجميع العلبة',['الوش كله مفرد','العمق كله متقارب','عوارض الظهر متقارب','قوائم الظهر متقارب'].map(x=>`<p class="kl">${ic(x)}${x}</p>`).join(''))+card('قطاع العمق',pick('depth',['متقارب','متباعد']))+card('تركيب الظهرية',pick('back',['تسقيط','لطش','تسقيط خارجي']))],
+['إعدادات المطبخ',()=>card('النوع',pick('type',['وحدة كاملة','وش رخام']))+card('التجميع',pick('asm',['عدل','رأس حربة']))+card('تجميع الدرج',pick('drw',['عدل','مشطوف 45']))+card('قطاع الرف',pick('shelf',['علبة SK','قطاع رف']))],
+['اختر نوع وتوصيف المطبخ',()=>[['مطبخ مسطحات خشبية 18 مم','كبس وكونتر و HPL مع شاسيه خشب'],['مطبخ مكسيم 18 مم','قطاعات slim 18 من EgyMas'],['مطبخ ألومنيوم 2.5*2.5','علبة ألومنيوم 2.5*2.5'],['مطبخ ألفا 40','قطاع Alfa 40'],['مطبخ ألومنيوم 3*3','علبة ألومنيوم 3*3'],['مطبخ ألومنيوم 4*4','علبة ألومنيوم 4*4']].map(([t,n])=>`<button class="kt" data-t="${t}" ${t.includes('2.5')?'':'disabled'}>${ic(t)}<b>${t}</b><small>${t.includes('2.5')?n:'قريبًا'}</small></button>`).join('')]];
+const draw=()=>{const p=pages[step],end=step===pages.length-1;
+box.innerHTML=`<div class="kh"><button data-a="back">→ رجوع</button><b>${p[0]}</b></div><div class="kb">${p[1]()}<p id="km"></p></div><div class="kf"><span>${pages.map((x,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}</span>${end?'':'<button data-a="skip">تخطي الإعدادات</button><button class="go2" data-a="next">حفظ ومتابعة</button>'}</div>`};
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+if(x.k){S[x.k]=x.v;save();b.parentNode.querySelectorAll('button').forEach(n=>n.classList.toggle('on',n===b))}
+else if(x.t){S.kitchen=x.t;save();box.querySelector('#km').textContent='تم اختيار '+x.t+'. شاشة الوحدات هي الخطوة الجاية.';box.querySelector('#km').scrollIntoView()}
+else if(x.a==='back'){if(step){step--;draw()}else history.back()}
+else{save();step=x.a==='skip'?pages.length-1:step+1;draw()}};
+box.oninput=e=>{const t=e.target,x=t.dataset;if(x.r){S[x.r]=+t.value;box.querySelector(`[data-o="${x.r}"]`).textContent=t.value+' مم'}else if(x.c)S[x.c]=t.checked;else if(x.s)S[x.s]=t.value;save()};
+const sync=()=>{const on=location.hash==='#kit';if(on&&box.hidden){step=0;draw()}box.hidden=!on};
+addEventListener('hashchange',sync);sync()})();</script>
+<style>#kit{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#kit[hidden]{display:none}#kit .kt:disabled{opacity:.45}#kit .ki{width:58px;height:36px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;filter:none}#kit h2 .ki{width:40px;height:26px;color:var(--ac)}#kit .kp button{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 1 90px}.kl{display:flex;align-items:center;gap:10px}#kit .kt .ki{float:right;margin-left:12px;color:#800020}.kc{align-items:center}#kit button{font:inherit;cursor:pointer;color:var(--tx)}.kh{display:flex;gap:12px;align-items:center;padding:12px;background:#1c1c22;color:#e6c66a}#kit .kh button{background:none;border:0;color:#fff}.kb{flex:1;overflow:auto;padding:12px}.kp{display:flex;flex-wrap:wrap;gap:8px}.kp button,.kf button{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:10px 14px}#kit .kp button.on,#kit .go2{background:#800020;color:#fff;border-color:#cfae55}.kb input[type=range]{accent-color:#800020;padding:0}.kc{display:flex;gap:10px}.kc input{width:22px}.kc small,.kt small{display:block;color:var(--mut)}.kl{margin:6px 0}.kt{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:10px}.kf{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}.kf span{width:100%;display:flex;justify-content:center;gap:6px;direction:ltr}.kf i{width:10px;height:10px;border-radius:9px;background:var(--bd)}.kf i.on{width:30px;background:var(--ac)}</style>
+<script>
+const AY=new Audio('https://everyayah.com/data/Alafasy_128kbps/051056.mp3');AY.preload='auto';let AYK='';
+function ayah(key,next){if(key===AYK)return next();
+const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:20;background:#12303d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center';
+d.innerHTML='<p style="font-size:1.7rem;line-height:2.4;color:#f1d58a;margin:0">﴿ وَمَا خَلَقْتُ الْجِنَّ وَالْإِنسَ إِلَّا لِيَعْبُدُونِ ﴾</p><span>سورة الذاريات - الآية 56</span><button type="button" style="font:inherit;padding:10px 26px;border-radius:24px;border:1px solid #cfae55;background:none;color:#fff">متابعة للنتائج</button><small style="opacity:.7">تلاوة: مشاري العفاسي - <a href="https://everyayah.com/" style="color:inherit">everyayah.com</a></small>';
+document.body.append(d);let done=false;
+const end=()=>{if(done)return;done=true;AYK=key;clearTimeout(t);AY.onended=AY.onerror=null;AY.pause();d.remove();next()};
+const t=setTimeout(()=>{if(AY.paused||!AY.currentTime)end()},8000);
+d.querySelector('button').onclick=end;AY.onended=end;AY.onerror=end;
+if(AY.error)AY.load();AY.currentTime=0;const p=AY.play();if(p)p.catch(()=>{})}
 </script>
 </body>
 </html>
