@@ -79,7 +79,7 @@ main{padding-bottom:150px}
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
-<header class="top"><div class="logo">▦</div><div><h1>ورشة تال</h1><p>وزّع القطع بأقل هدر · إصدار 42</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
+<header class="top"><div class="logo">▦</div><div><h1>ورشة تال</h1><p>وزّع القطع بأقل هدر · إصدار 44</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
 <div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
@@ -506,10 +506,11 @@ const quote=()=>`<h2>عرض سعر</h2><div class="card">${[['shop','اسم ال
 const waText=()=>`عرض سعر من ${Q.shop}\nالزبون: ${Q.client}\n`+list.map((u,i)=>`${i+1}. ${u.n} (${u.cat}) ${u.sz.join('×')} سم: ${+u.price||0} جنيه`).join('\n')+`\nالإجمالي: ${total()} جنيه\nالعربون: ${+Q.paid||0}\nالباقي: ${total()-(+Q.paid||0)} جنيه`;
 const results=()=>{const R={},skip=[],cm=v=>(Math.round(v*10+1e-6)/10).toFixed(1),wide=S.depth==='متباعد',F={},acc={};
 const face=S.type==='وش رخام';
-const add=(rep,g,k,n=1)=>{if(face&&(rep==='حشو الوحدات'||/^(تجميع|تقطيع) (الرف|القواطع|الأدراج)$|^الوزرة/.test(g)||/^(الرف|القاطع|الوزرة) /.test(k)))return;const G=(R[rep]=R[rep]||{}),t=(G[g]=G[g]||{});t[k]=(t[k]||0)+n},A=(k,n)=>{if(!face||/درفة|مقابض|مفصلات|قلاب|عجل/.test(k))acc[k]=(acc[k]||0)+n},box=(col,l,n)=>{if(face)return;const x=(F[cm(l)]=F[cm(l)]||[0,0,0]);x[col]+=n};
+const add=(rep,g,k,n=1)=>{if(face&&(rep==='حشو الوحدات'||/^(تجميع|تقطيع) (الرف|القواطع|الأدراج)$|^الوزرة/.test(g)||/^(الرف|القاطع|الوزرة) /.test(k)))return;const G=(R[rep]=R[rep]||{}),t=(G[g]=G[g]||{});t[k]=(t[k]||0)+n},A=(k,n)=>{if(!face||/درفة|مقابض|مفصلات|قلاب|عجل|زاوية وش/.test(k))acc[k]=(acc[k]||0)+n},box=(col,l,n)=>{if(face)return;const x=(F[cm(l)]=F[cm(l)]||[0,0,0]);x[col]+=n};
 let areaIn=0,areaDoor=0,skL=0;const sk=+S.skirt||0;
 list.forEach((u,i)=>{const[W,H,D]=u.sz,base=u.cat==='سفلي',c=S.cl/10,name=(i+1)+'. '+u.n+' ('+u.cat+')';add('تقرير التشطيب',name,'مقاس الوحدة '+W+' × '+H+' × '+D);
 if(u.cat==='ثابت'){skip.push(u.n);return}
+if(face){add('تقطيع الألومنيوم','تقطيع وش العلبة',cm(W-5),2);add('تقطيع الألومنيوم','تقطيع وش العلبة',cm(H-5),2);add('تقرير التجميع','تجميع وش العلبة',cm(W-5)+' × '+cm(H-5));add('تقرير التشطيب',name,'وش العلبة '+cm(W-5)+' × '+cm(H-5));A('زاوية وش العلبة',4)}
 if(!face&&sk>0&&(base||u.cat==='دولاب')){skL+=W;add('تقرير التشطيب',name,'الوزرة '+sk+' × '+W);add('تقطيع الألومنيوم','الوزرة السفلية '+sk+' سم',cm(W))}
 const hw=H-5,ww=W-5,dw=D-5,far=wide?2:1;
 box(0,hw,2);box(0,ww,base?3:2);if(base)box(0,dw,2);box(far,hw,2);box(1,ww,base?1:2);box(far,dw,base?2:4);
@@ -542,7 +543,7 @@ if(u.c==='cc'){const x=D-2.5;add('تقرير التجميع','تجميع الق�
 else if(!u.c.includes('|')){if(u.sh){const a=wide?W-1.5:ww,b=wide?dw:D-3;add('تقرير التشطيب',name,'الرف '+cm(a)+' × '+cm(b)+' (عدد '+u.sh+')');add('تقرير التجميع','تجميع الرف',cm(a)+' × '+cm(b),u.sh);add('تقطيع الألومنيوم','تقطيع الرف',cm(a),2*u.sh);add('تقطيع الألومنيوم','تقطيع الرف',cm(b),2*u.sh);fill('الأرفف',a-5.2,b-5.2,u.sh);A('عظم تجميع رف',4*u.sh)}}else skip.push(u.n+' (الأرفف والقواطع)')});
 const tb=(t,h,rows)=>card(t,`<table class="rt"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table>`);
 const out={};for(const k of REP)out[k]=Object.entries(R[k]||{}).map(([g,o])=>k==='تقرير التشطيب'?card(g,Object.keys(o).map(x=>`<p>${x}</p>`).join('')):tb(g,['المقاس (سم)','العدد'],Object.entries(o))).join('');
-const L2=Object.keys(F).sort((a,b)=>b-a);out['تقطيع الألومنيوم']=tb('تقطيع العلب',wide?['المقاس','مفرد','متقارب','متباعد']:['المقاس','مفرد','متقارب'],L2.map(l=>[l,...F[l].slice(0,wide?3:2).map(v=>v||'-')]))+out['تقطيع الألومنيوم'];
+const L2=Object.keys(F).sort((a,b)=>b-a);out['تقطيع الألومنيوم']=tb('تقطيع العلب',wide?['المقاس','مفرد','متقارب','متباعد']:['المقاس','مفرد','متقارب'],L2.map(l=>[l,...F[l].slice(0,wide?3:2).map(v=>v||'-')]))+out['تقطيع الألومنيوم'];if(!L2.length)out['تقطيع الألومنيوم']=out['تقطيع الألومنيوم'].replace(tb('تقطيع العلب',wide?['المقاس','مفرد','متقارب','متباعد']:['المقاس','مفرد','متقارب'],[]),'');
 const mt=j=>cm(L2.reduce((t,l)=>t+l*F[l][j],0)/100)+' م',sheet=(a,k)=>{const[x,y]=S[k].split('*');return (a/(x*y)).toFixed(1)+' لوح'};
 out['تقرير الخامات']=(face?'':tb('الألومنيوم (علب)',['البيان','الطول'],[['مفرد',mt(0)],['متقارب',mt(1)],...(wide?[['متباعد',mt(2)]]:[])]))+tb('الألواح (تقريبي بالمساحة، من غير هالك)',['البيان','العدد'],[...(face?[]:[['ألواح الدواخل',sheet(areaIn,'b1')]]),['ألواح الدرف',sheet(areaDoor,'b2')]])+tb('الإكسسوار',['البيان','العدد'],Object.entries(acc))+(skL?tb('الوزرة السفلية',['البيان','الطول'],[['وزرة 2×'+sk,cm(skL/100)+' م']]):'');
 const warn=skip.length?`<div class="card"><b>لسه ما اتحسبش:</b> ${[...new Set(skip)].join('، ')}</div>`:'';
