@@ -79,7 +79,7 @@ main{padding-bottom:150px}
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
-<header class="top"><div class="logo">▦</div><div><h1>ورشة تال</h1><p>وزّع القطع بأقل هدر · إصدار 49</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
+<header class="top"><div class="logo">▦</div><div><h1>ورشة تال</h1><p>وزّع القطع بأقل هدر · إصدار 50</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
 <div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
@@ -384,7 +384,7 @@ hg:{up:'doors',t:'قطاعات المفصلي',i:[['بي إس صغير',sect,'ps
 const up={draw:'home',boards:'cut',rods:'cut','ps-s':'sl','ps-h':'hg','ps-bh':'hg','ps-mh':'hg','ps-m7':'hg','ps-b':'sl','ps-m':'sl'};
 const go=v=>location.hash=v==='home'?'':v;
 let big=false,mx=false,m7=false;
-let dw;const draw3d=on=>{if(on&&!dw){dw=document.createElement('div');dw.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;background:#eef0ec;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)';const x=document.createElement('button');x.type='button';x.textContent='→ رجوع';x.style.cssText='padding:10px;border:0;font:inherit;font-weight:bold';x.onclick=()=>go('home');const fr=document.createElement('iframe');fr.src='rasm3d.html';fr.title='رسم المطبخ';fr.style.cssText='flex:1;width:100%;border:0';dw.append(x,fr);document.body.append(dw)}if(dw)dw.style.display=on?'flex':'none'};
+let dw;const draw3d=on=>{if(on&&!dw){dw=document.createElement('div');dw.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;background:#eef0ec;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)';const x=document.createElement('button');x.type='button';x.textContent='→ رجوع';x.style.cssText='padding:10px;border:0;font:inherit;font-weight:bold';x.onclick=()=>go('home');const fr=document.createElement('iframe');fr.src='rasm3d.html';fr.title='رسم المطبخ';fr.allow='web-share';fr.style.cssText='flex:1;width:100%;border:0';dw.append(x,fr);document.body.append(dw)}if(dw)dw.style.display=on?'flex':'none'};
 if(location.hash==='#draw')history.replaceState(null,'',location.pathname);
 const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';draw3d(v==='draw');const ps=v.startsWith('ps-');const cv=v==='boards'||v==='rods';m.dataset.v=cv?'cut':ps?'ps':v==='home'?'home':'menu';
 if(P[v]){n.innerHTML=`<h2>${P[v].t}</h2>`;P[v].i.forEach(([t,pic,to])=>{const b=document.createElement('button');b.innerHTML=pic+t+(to?'':'<small>قريبًا</small>');b.disabled=!to;b.onclick=()=>go(to);n.append(b)})}
