@@ -79,7 +79,7 @@ main{padding-bottom:150px}
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
-<header class="top"><div class="logo">▦</div><div><h1>ورشة تال</h1><p>وزّع القطع بأقل هدر · إصدار 44</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
+<header class="top"><div class="logo">▦</div><div><h1>ورشة تال</h1><p>وزّع القطع بأقل هدر · إصدار 45</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
 <div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
@@ -375,16 +375,18 @@ const kit=S('<path d="M12 10h96v26H12zM12 56h96v36H12zM44 10v26M76 10v26M44 56v3
 const bars=S('<rect x="14" y="10" width="92" height="56" fill="#dfe5ea"/><path d="M14 38h56M70 10v56M42 38v28" stroke="#80001f"/><path d="M14 78h92M14 90h70" stroke="#78909c" stroke-width="6"/>');
 const sect=S('<path d="M30 15h25v15H42v40h36V50H65V35h30v50H30z" fill="#b0bec5"/>');
 // لإضافة قسم أو قطاع جديد: سطر واحد هنا  [العنوان، الصورة، الصفحة]  (من غير صفحة = قريبًا)
-const P={home:{t:'ورشة تال',i:[['التخصيمات',win(1),'deds'],['تقسيم الألواح والأعواد',bars,'cut']]},
+const P={home:{t:'ورشة تال',i:[['رسم المطبخ 3D',kit,'draw'],['التخصيمات',win(1),'deds'],['تقسيم الألواح والأعواد',bars,'cut']]},
 cut:{up:'home',t:'تقسيم الألواح والأعواد',i:[['تقسيم الألواح',bars,'boards'],['تقسيم الأعواد',bars,'rods']]},
 deds:{up:'home',t:'التخصيمات',i:[['أبواب ونوافذ',win(0),'doors'],['مطابخ',kit,'kit']]},
 doors:{up:'deds',t:'أبواب ونوافذ',i:[['منزلق (جرار)',win(1),'sl'],['مفصلي',win(0),'hg']]},
 sl:{up:'doors',t:'قطاعات الجرار',i:[['بي إس صغير',sect,'ps-s'],['بي إس كبير',sect,'ps-b'],['مكسيم E-777',sect,'ps-m']]},
 hg:{up:'doors',t:'قطاعات المفصلي',i:[['بي إس صغير',sect,'ps-h'],['بي إس كبير',sect,'ps-bh'],['مكسيم E-777',sect,'ps-mh'],['مكسيم E-47',sect,'ps-m7']]}};
-const up={boards:'cut',rods:'cut','ps-s':'sl','ps-h':'hg','ps-bh':'hg','ps-mh':'hg','ps-m7':'hg','ps-b':'sl','ps-m':'sl'};
+const up={draw:'home',boards:'cut',rods:'cut','ps-s':'sl','ps-h':'hg','ps-bh':'hg','ps-mh':'hg','ps-m7':'hg','ps-b':'sl','ps-m':'sl'};
 const go=v=>location.hash=v==='home'?'':v;
 let big=false,mx=false,m7=false;
-const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';const ps=v.startsWith('ps-');const cv=v==='boards'||v==='rods';m.dataset.v=cv?'cut':ps?'ps':v==='home'?'home':'menu';
+let dw;const draw3d=on=>{if(on&&!dw){dw=document.createElement('div');dw.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;background:#eef0ec;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)';const x=document.createElement('button');x.type='button';x.textContent='→ رجوع';x.style.cssText='padding:10px;border:0;font:inherit;font-weight:bold';x.onclick=()=>go('home');const fr=document.createElement('iframe');fr.src='rasm3d.html';fr.title='رسم المطبخ';fr.style.cssText='flex:1;width:100%;border:0';dw.append(x,fr);m.append(dw)}if(dw)dw.style.display=on?'flex':'none'};
+if(location.hash==='#draw')history.replaceState(null,'',location.pathname);
+const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';draw3d(v==='draw');const ps=v.startsWith('ps-');const cv=v==='boards'||v==='rods';m.dataset.v=cv?'cut':ps?'ps':v==='home'?'home':'menu';
 if(P[v]){n.innerHTML=`<h2>${P[v].t}</h2>`;P[v].i.forEach(([t,pic,to])=>{const b=document.createElement('button');b.innerHTML=pic+t+(to?'':'<small>قريبًا</small>');b.disabled=!to;b.onclick=()=>go(to);n.append(b)})}
 if(ps){big=v==='ps-b'||v==='ps-bh';m7=v==='ps-m7';mx=v==='ps-m'||v==='ps-mh'||m7;g('pst').textContent=m7?'مكسيم E-47':mx?'مكسيم E-777':big?'بي إس كبير':'بي إس صغير';g('dt').disabled=mx;g('dt').value=v==='ps-h'||v==='ps-bh'||v==='ps-mh'||m7?'h':'s';type()}
 const gr=document.querySelector('.gear');if(gr)gr.style.display=cv?'':'none';if(cv){tab(v==='rods'?2:1);document.querySelector('.tabs').style.display='none'}bk.onclick=()=>go(P[v]?P[v].up:up[v]);scrollTo(0,0)};
