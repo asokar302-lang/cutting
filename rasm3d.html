@@ -20,7 +20,7 @@ button,select,input{font:inherit;color:var(--ink);background:var(--card);border:
 table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line);padding:4px}
 header{flex-wrap:wrap!important;overflow:visible!important;gap:4px!important}header button{padding:6px 8px!important;font-size:13px!important;flex:0 0 auto}
 </style></head><body>
-<header><button data-a="room">الغرفة</button><button data-a="colors">الألوان</button><button data-a="night">🌙 ليل / ☀️ نهار</button><button data-a="led">💡 الليد</button><button data-a="gl">🪞 إزاز شفاف/عاكس</button><button class="p" id="spin" data-a="spin">▶ لف 3D</button><button data-a="undo">تراجع</button><button data-a="list">مقاسات النجار</button><button class="p" data-a="proj">حفظ وإرسال</button></header>
+<header><button data-a="room">الغرفة</button><button data-a="colors">الألوان</button><button data-a="night">🌙 ليل / ☀️ نهار</button><button data-a="led">💡 الليد</button><button data-a="gl">🪞 إزاز شفاف/عاكس</button><button class="p" id="ins" data-a="ins">🚶 من جوه</button><button data-a="win">🪟 مكان الشباك</button><button class="p" id="spin" data-a="spin">▶ لف 3D</button><button data-a="undo">تراجع</button><button data-a="list">مقاسات النجار</button><button class="p" data-a="proj">حفظ وإرسال</button></header>
 <div id="v"></div>
 <footer id="bar"></footer>
 <div id="sheet"></div>
@@ -136,10 +136,37 @@ let NL=0,lastCol="",lastProj="";let EV;function env(){if(!EV){EV=new THREE.CubeT
 function build(){const cj=JSON.stringify(S.col);if(cj!=lastCol){lastCol=cj;store.set("kcol",S.col)}const pj=JSON.stringify(S);if(pj!=lastProj){lastProj=pj;if(!store.set("kcur",S))$("#bar").textContent="التعديل مش بيتحفظ، الذاكرة مليانة"}G.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}});sc.remove(G);G=new THREE.Group;NL=0;const N=!!S.night;sc.children[0].intensity=N?.1:.3;sun.intensity=N?.12:.9;R.setClearColor(N?0x141a24:0xeef0ec,1);sc.add(G);const{W,L,H}=S.room,c=S.col;
 M(G,W,4,L,W/2,-2,L/2,c.floor,{kind:"tile"});
 walls=[[W,H,6,W/2,-3,0,1],[6,H,L,-3,L/2,1,0],[6,H,L,W+3,L/2,-1,0],[W,H,6,W/2,L+3,0,-1]].map(([a,h,b,x,z,nx,nz])=>({m:M(G,a,h,b,x,h/2,z,c.wall,{kind:"wall"}),x,z,nx,nz}));
-S.items.forEach(item);footer();draw()}
+S.items.forEach(item);realism();footer();draw()}
 let th=.5,ph=1,dist=750;
-function draw(){const{W,L}=S.room,t=new THREE.Vector3(W/2,90,L/2);cam.position.set(t.x+dist*Math.sin(ph)*Math.sin(th),t.y+dist*Math.cos(ph),t.z+dist*Math.sin(ph)*Math.cos(th));cam.lookAt(t);
-for(const w of walls)w.m.visible=(cam.position.x-w.x)*w.nx+(cam.position.z-w.z)*w.nz>0;R.render(sc,cam)}
+
+let ins=false,EX=0,EZ=0,CEIL=null,WIN=null,SH,VIEW;
+function scenery(){return VIEW||(VIEW=tex((x,n)=>{const g=x.createLinearGradient(0,0,0,n);g.addColorStop(0,"#5c9fe0");g.addColorStop(.7,"#dcecf8");x.fillStyle=g;x.fillRect(0,0,n,n);
+for(const[y,c,a]of[[.55,"#8ea6bd",90],[.68,"#5f7f6a",60],[.82,"#4f7a43",30]]){x.fillStyle=c;x.beginPath();x.moveTo(0,n);for(let i=0;i<=n;i+=32)x.lineTo(i,n*y+Math.sin(i/57+a)*a*.6+rnd()*18);x.lineTo(n,n);x.fill()}
+for(let i=0;i<60;i++){x.fillStyle=`rgb(${30+rnd()*40|0},${80+rnd()*60|0},40)`;x.beginPath();x.arc(rnd()*n,n*(.86+rnd()*.14),8+rnd()*22,0,7);x.fill()}}))}
+function softTex(){return SH||(SH=tex((x,n)=>{x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=n*.09;x.shadowOffsetX=n*2;x.fillStyle="#000";x.fillRect(-n*2+n*.12,n*.12,n*.76,n*.76)},256))}
+const flat=(w,h,mat)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat),basic=o=>new THREE.MeshBasicMaterial(o);
+function realism(){const{W,L,H}=S.room,N=!!S.night;
+for(const o of G.children.filter(o=>o.isGroup)){const b=new THREE.Box3().setFromObject(o);if(b.isEmpty()||b.min.y>12)continue;
+const m=flat((b.max.x-b.min.x)*1.3,(b.max.z-b.min.z)*1.3,basic({map:softTex(),transparent:true,opacity:.6,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set((b.min.x+b.max.x)/2,.4,(b.min.z+b.max.z)/2);G.add(m)}
+CEIL=new THREE.Group;G.add(CEIL);
+const top=flat(W,L,basic({color:lin(N?"#55524e":"#eeebe6")}));top.rotation.x=Math.PI/2;top.position.set(W/2,H,L/2);CEIL.add(top);
+const n=Math.max(2,Math.round(L/110));
+for(let k=0;k<n;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(W,12,14),basic({map:TX.wood,color:lin(N?"#5a3f28":"#a87b50")}));b.position.set(W/2,H-6,L*(k+.5)/n);CEIL.add(b);
+for(const a of[.25,.75]){const d=new THREE.Mesh(new THREE.CircleGeometry(7,20),basic({color:lin("#fff4d6")}));d.rotation.x=Math.PI/2;d.position.set(W*a,H-.5,L*(k+1)/n-8);if(k<n-1)CEIL.add(d)}}
+const pl=new THREE.PointLight(0xffe6c4,N?.7:.22,Math.max(W,L)*1.8,1.5);pl.position.set(W/2,H-40,L/2);G.add(pl);
+WIN=null;const k=S.win===undefined?1:S.win;if(k<0)return;
+const len=k==0||k==3?W:L,w=Math.min(150,len*.6),h=95,v=WIN=new THREE.Group;v.userData.k=k;
+v.add(flat(w,h,basic({map:scenery(),color:lin(N?"#27344f":"#ffffff")})));
+const fr=new THREE.MeshStandardMaterial({color:lin("#f4f2ee"),roughness:.5});
+for(const[a,b,x,y]of[[w+10,6,0,h/2],[w+18,8,0,-h/2],[6,h,-w/2,0],[6,h,w/2,0],[4,h,0,0]]){const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,5),fr);m.position.set(x,y,1);v.add(m)}
+const y=Math.min(165,H-h/2-18);
+v.position.set(...[[W/2,y,1],[1,y,L/2],[W-1,y,L/2],[W/2,y,L-1]][k]);v.rotation.y=[0,Math.PI/2,-Math.PI/2,Math.PI][k];G.add(v)}
+const inRoom=()=>{const{W,L}=S.room;EX=Math.max(25,Math.min(W-25,EX));EZ=Math.max(25,Math.min(L-25,EZ))};
+function walk(d){EX-=Math.sin(th)*d;EZ-=Math.cos(th)*d;inRoom()}
+function enter(on){ins=on;const{W,L}=S.room;if(on){sel=null;mode=null;close();ph=1.05;EX=W/2+Math.sin(th)*W*.4;EZ=L/2+Math.cos(th)*L*.4;inRoom()}else ph=1;
+cam.fov=on?72:45;cam.near=on?4:10;cam.updateProjectionMatrix();$("#ins").textContent=on?"🏠 من بره":"🚶 من جوه"}
+function draw(){const{W,L}=S.room,t=new THREE.Vector3(W/2,90,L/2);if(ins){inRoom();cam.position.set(EX,155,EZ);const a=ph-1.2,c=Math.cos(a);cam.lookAt(EX-Math.sin(th)*c*100,155+Math.sin(a)*100,EZ-Math.cos(th)*c*100)}else{cam.position.set(t.x+dist*Math.sin(ph)*Math.sin(th),t.y+dist*Math.cos(ph),t.z+dist*Math.sin(ph)*Math.cos(th));cam.lookAt(t)}if(CEIL)CEIL.visible=ins;
+for(const w of walls)w.m.visible=ins||(cam.position.x-w.x)*w.nx+(cam.position.z-w.z)*w.nz>0;if(WIN)WIN.visible=walls[WIN.userData.k].m.visible;R.render(sc,cam)}
 function size(){const e=$("#v");R.setSize(e.clientWidth,e.clientHeight);cam.aspect=e.clientWidth/e.clientHeight;cam.updateProjectionMatrix();draw()}
 const cur=()=>S.items.find(i=>i.id==sel);
 let mode=null;function footer(){const i=cur();if(mode){$("#bar").innerHTML=`<span>اسحب بصباعك على الأرض من أول ${mode=='wall'?'الحيطة':'البار'} لآخره</span><button data-a="ok">إلغاء</button>`;return}$("#bar").innerHTML=i?`<button class="p" data-a="edit">عدّل المقاس</button><button data-a="rot">لف</button><button data-a="dup">نسخ</button><button data-a="del">مسح</button><button class="p" data-a="ok">تم</button>`:'<button class="p" data-a="add">+ إضافة</button><button data-a="dw">ارسم حيطة</button><button data-a="db">ارسم بار</button><button data-a="zi">قرّب</button><button data-a="zo">بعّد</button>'}
@@ -158,7 +185,7 @@ function addSheet(){if(!cat)return sheet(`<h4>اختار القسم</h4><div cla
 sheet(` <button data-a="add">رجوع للأقسام</button><h4>${cat}</h4><div class="g">${C[cat].map((s,k)=>`<button data-k="${k}" style="width:31%;padding:4px;white-space:normal"><img src="${thumb(cat,k)}" alt="" style="width:100%"><br><small>${s[0]}</small></button>`).join("")}</div>`)}
 function form(c,k,w,h,d){sheet(`<h4>${C[c][k][0]}</h4><img src="${thumb(c,k)}" alt="" style="width:120px;display:block;margin:auto">`+[["sw","العرض",w],["sh","الارتفاع",h],["sd","العمق",d]].map(([id,n,v])=>`<label>${n} (سم)<input type="number" inputmode="numeric" id="${id}" value="${v}"></label>`).join("")+`<div class="g"><button class="p" data-a="size">${pend?'ضيف للمطبخ':'احفظ المقاس'}</button></div>`)}
 const rows=()=>S.items.filter(i=>spec(i)[1]=="c").map((i,n)=>[n+1,i.c+" "+spec(i)[0],i.w,i.h||spec(i)[3],i.d||spec(i)[4]]);
-const A={add(){cat=null;addSheet()},close,ok(){sel=null;mode=null},zi(){dist*=.85},zo(){dist*=1.18},spin(){spin=!spin;$("#spin").textContent=spin?"⏸ وقّف اللف":"▶ لف 3D";if(spin){sel=null;close();ph=1.05;requestAnimationFrame(turn)}},
+const A={add(){cat=null;addSheet()},close,ok(){sel=null;mode=null},zi(){ins?walk(45):dist*=.85},zo(){ins?walk(-45):dist*=1.18},ins(){enter(!ins)},win(){const k=S.win===undefined?1:S.win;S.win=k==3?-1:k+1},spin(){spin=!spin;$("#spin").textContent=spin?"⏸ وقّف اللف":"▶ لف 3D";if(spin){sel=null;close();ph=1.05;requestAnimationFrame(turn)}},
 led(){S.led=!S.led},gl(){S.gl=S.gl=="mirror"?"":"mirror"},img(){spin=false;sel=null;build();draw();R.domElement.toBlob(b=>{VF=new File([b],"matbakh.png",{type:"image/png"});sheet(`<p>الصورة جاهزة</p><div class="g"><button class="p" data-a="shv">ابعتها على واتساب</button><a href="${URL.createObjectURL(b)}" download="matbakh.png">نزّلها على الموبايل</a></div>`)})},night(){S.night=!S.night;if(S.night)S.led=true},
 vid(){if(!window.MediaRecorder||!R.domElement.captureStream){sheet('<p>الموبايل ده مش بيدعم تسجيل الفيديو، جرّب من Chrome محدّث</p>');return}close();spin=false;sel=null;build();const type=["video/mp4","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"",rec=new MediaRecorder(R.domElement.captureStream(30),type?{mimeType:type}:{}),parts=[],t0=performance.now(),th0=th;rec.ondataavailable=e=>parts.push(e.data);rec.onstop=()=>{th=th0;draw();const ext=rec.mimeType.includes("mp4")?"mp4":"webm";VF=new File(parts,"matbakh."+ext,{type:"video/"+ext});sheet(`<p>الفيديو جاهز</p><div class="g"><button class="p" data-a="shv">ابعته على واتساب</button><a href="${URL.createObjectURL(VF)}" download="${VF.name}">نزّله على الموبايل</a></div>`)};rec.start();const step=n=>{const k=Math.min(1,(n-t0)/8000);th=th0+k*Math.PI*2;draw();k<1?requestAnimationFrame(step):rec.stop()};requestAnimationFrame(step)},
 shv(){if(navigator.canShare&&navigator.canShare({files:[VF]}))navigator.share({files:[VF]}).catch(()=>{});else sheet('<p>المشاركة المباشرة مش متاحة، نزّل الفيديو وابعته من واتساب</p><a href="'+URL.createObjectURL(VF)+'" download="'+VF.name+'">نزّله</a>')},undo(){if(hist.length){S=JSON.parse(hist.pop());sel=null}},
@@ -200,12 +227,12 @@ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clie
 el.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);moved=Math.max(moved,Math.hypot(e.clientX-D[0],e.clientY-D[1]));
 if(P.size>1){const[a,b]=[...P.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.max(250,Math.min(2000,dist*pinch/q));pinch=q;moved=99}else{th-=dx*.008;ph=Math.max(.05,Math.min(1.5,ph-dy*.008))}draw()};
 el.onpointerup=el.onpointercancel=e=>{P.delete(e.pointerId);pinch=0;if(moved<10){const r=el.getBoundingClientRect(),ray=new THREE.Raycaster;ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);const h=ray.intersectObjects(G.children,true).find(h=>h.object.userData.id&&h.object.isMesh);sel=h?h.object.userData.id:null;build()}};
-function draft(m){mode=m;sel=null;if(spin)A.spin();ph=.05;th=0}
+function draft(m){if(ins)enter(false);mode=m;sel=null;if(spin)A.spin();ph=.05;th=0}
 const RC=new THREE.Raycaster,od=el.onpointerdown,om=el.onpointermove,ou=el.onpointerup;let drag=null,start=null,line=null;
 function aim(e){const r=el.getBoundingClientRect();RC.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam)}
 const floor=(e,y)=>{aim(e);return RC.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3)};
 const lim=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v)));
-el.onpointerdown=e=>{od(e);if(P.size>1){drag=start=null;return}if(mode){start=floor(e,0);line=null;return}aim(e);const h=RC.intersectObjects(G.children,true).find(h=>h.object.isMesh&&h.object.userData.id);if(h&&h.object.userData.id==sel){const i=cur(),b=box(i);drag={i,cx:b.x+b.a/2,cz:b.z+b.b/2,on:false}}};
+el.onpointerdown=e=>{od(e);if(P.size>1){drag=start=null;return}if(mode){start=floor(e,0);line=null;return}aim(e);const h=RC.intersectObjects(G.children,true).find(h=>h.object.isMesh&&h.object.userData.id);if(!ins&&h&&h.object.userData.id==sel){const i=cur(),b=box(i);drag={i,cx:b.x+b.a/2,cz:b.z+b.b/2,on:false}}};
 el.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;if(!drag&&!start)return om(e);moved=Math.max(moved,Math.hypot(e.clientX-D[0],e.clientY-D[1]));P.set(e.pointerId,[e.clientX,e.clientY]);if(moved<12)return;
 const q=start?floor(e,0):true;if(!q)return;const{W,L}=S.room;
 if(start){const ax=lim(start.x,0,W),az=lim(start.z,0,L),bx=lim(q.x,0,W),bz=lim(q.z,0,L),flat=Math.abs(bx-ax)>=Math.abs(bz-az);if(!line){snap();line=mode=='wall'?make("حوائط وإضافات",3):make("بار وسفرة",0);if(mode=='wall')line.h=S.room.H}
