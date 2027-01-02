@@ -79,7 +79,7 @@ main{padding-bottom:150px}
 </head>
 <body>
 <div id="gate" hidden><div class="gbox"><h2>تسجيل الدخول</h2><p>ادخل كود الاشتراك اللي وصلك.</p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">دخول</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p></div></div>
-<header class="top"><div class="logo">▦</div><div><h1>ورشة تال</h1><p>وزّع القطع بأقل هدر · إصدار 52</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
+<header class="top"><div class="logo">▦</div><div><h1>ورشة تال</h1><p>وزّع القطع بأقل هدر · إصدار 57</p></div><button class="inst hide" id="inst">⬇ ثبّت التطبيق</button><button class="gear" aria-label="الإعدادات" onclick="$('#settings').classList.toggle('hide')">⚙</button></header>
 <main>
 <div class="tabs"><button id="tb1" class="on" onclick="tab(1)"><i>▦</i>ألواح</button><button id="tb2" onclick="tab(2)"><i>▬</i>أعواد</button></div>
 
@@ -320,16 +320,21 @@ function clr(id,b){if(b.dataset.s){$('#'+id).textContent='';pad(id);save();delet
 document.addEventListener('input',save);document.addEventListener('change',save);
 if(!load()){Object.keys(COLS).forEach(pad)}
 const PUB={"crv":"P-256","ext":true,"key_ops":["verify"],"kty":"EC","x":"ig7hnj50WsA3Gt8-gMcp3tLyL2cZ4DVMbk8A6Sfh7So","y":"-BG7plFvIU_pbf6TYdQR76_FPwu2FIxQsEB7THicFK4"};
-(async()=>{if(!PUB)return;
- const g=$('#gate'),m=document.querySelector('main'),er=$('#gerr'),b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
- m.style.display='none';g.hidden=false;
- const key=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
- async function chk(code){try{const[a,s]=code.trim().split('.');if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b(s),b(a)))return'bad';const d=JSON.parse(new TextDecoder().decode(b(a))),left=Math.ceil((new Date(d.e+'T23:59:59')-Date.now())/864e5);return left<0?'exp':{n:d.n,left}}catch(e){return'bad'}}
- function ok(r,code){try{localStorage.setItem('lic',code)}catch(e){}g.hidden=true;m.style.display='';const s=document.createElement('div');s.className='note';s.textContent='الاشتراك: '+r.n+' — باقي '+r.left+' يوم';document.querySelector('h1').after(s)}
- let sv='';try{sv=localStorage.getItem('lic')||''}catch(e){}
- if(sv){const r=await chk(sv);if(typeof r=='object')return ok(r,sv);if(r==='exp'){er.textContent='انتهى اشتراكك. اطلب كود جديد وادخله هنا.';er.hidden=false}}
- $('#gob').onclick=async()=>{const code=$('#code').value,r=await chk(code);if(typeof r=='object')ok(r,code);else{er.textContent=r==='exp'?'الكود ده منتهي. اطلب كود جديد.':'الكود غير صحيح. اتأكد إنك نسخته كامل.';er.hidden=false}}
-})();
+const TRIAL=14,PRICE=100,PAY='01156048834';
+let LIC=null,start=0;
+try{start=+localStorage.getItem('t0')||0;if(!start){start=Date.now();localStorage.setItem('t0',start)}}catch(e){start=Date.now()}
+const trialLeft=()=>Math.max(0,Math.ceil(TRIAL-(Date.now()-start)/864e5));
+window.talOK=()=>LIC!==null&&LIC>=0?true:trialLeft()>0;
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function chk(code){try{const key=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']),[a,s]=code.trim().split('.');if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64(s),b64(a)))return'bad';const d=JSON.parse(new TextDecoder().decode(b64(a))),left=Math.ceil((new Date(d.e+'T23:59:59')-Date.now())/864e5);if(left<0)return'exp';return{left,e:d.e}}catch(e){return'bad'}}
+function unlock(r){LIC=r.left;try{localStorage.setItem('until',r.e)}catch(e){}}
+function guard(){const v=location.hash.slice(1),locked=['boards','rods','draw'].includes(v)&&!talOK();$('#gate').hidden=!locked;
+if(!talOK())try{localStorage.removeItem('until')}catch(e){}else if(LIC===null){try{const d=new Date(start+TRIAL*864e5);localStorage.setItem('until',d.toISOString().slice(0,10))}catch(e){}}}
+$('#gate .gbox').innerHTML='<h2>انتهت الفترة المجانية</h2><p>تقسيمات الأبواب والشبابيك والمطابخ مفتوحة على طول. تقسيم الألواح والأعواد ورسم المطبخ 3D باشتراك '+PRICE+' جنيه في الشهر.</p><p>حوّل باتصالات كاش أو إنستاباي'+(PAY?' على رقم <b dir="ltr">'+PAY+'</b>':'')+'، وابعت صورة التحويل لصاحب البرنامج، وهيبعتلك كود.</p><p><a class="go" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/201156048834">ابعت صورة التحويل على واتساب</a></p><textarea id="code" rows="4" placeholder="الصق الكود هنا"></textarea><button class="go" id="gob">تفعيل</button><p id="gerr" class="warn" hidden style="margin-top:10px"></p><button class="add" id="gx" style="width:100%">رجوع للرئيسية</button>';
+$('#gx').onclick=()=>{location.hash=''};
+$('#gob').onclick=async()=>{const code=$('#code').value,r=await chk(code),er=$('#gerr');if(typeof r=='object'){try{localStorage.setItem('lic',code)}catch(e){}unlock(r);er.hidden=true;dispatchEvent(new Event('hashchange'))}else{er.textContent=r==='exp'?'الكود ده منتهي. اطلب كود جديد.':'الكود غير صحيح. اتأكد إنك نسخته كامل.';er.hidden=false}};
+addEventListener('hashchange',guard);
+(async()=>{let c='';try{c=localStorage.getItem('lic')||''}catch(e){}if(c){const r=await chk(c);if(typeof r=='object')unlock(r)}dispatchEvent(new Event('hashchange'))})();
 let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#inst').classList.remove('hide')});
 $('#inst').onclick=async()=>{if(dip){dip.prompt();try{await dip.userChoice}catch(x){}dip=null;$('#inst').classList.add('hide')}};
 addEventListener('appinstalled',()=>$('#inst').classList.add('hide'));
@@ -386,7 +391,7 @@ const go=v=>location.hash=v==='home'?'':v;
 let big=false,mx=false,m7=false;
 let dw;const draw3d=on=>{if(on&&!dw){dw=document.createElement('div');dw.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;background:#eef0ec;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)';const x=document.createElement('button');x.type='button';x.textContent='→ رجوع';x.style.cssText='padding:10px;border:0;font:inherit;font-weight:bold';x.onclick=()=>go('home');const fr=document.createElement('iframe');fr.src='rasm3d.html';fr.title='رسم المطبخ';fr.allow='web-share';fr.style.cssText='flex:1;width:100%;border:0';dw.append(x,fr);document.body.append(dw)}if(dw)dw.style.display=on?'flex':'none'};
 if(location.hash==='#draw')history.replaceState(null,'',location.pathname);
-const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';draw3d(v==='draw');const ps=v.startsWith('ps-');const cv=v==='boards'||v==='rods';m.dataset.v=cv?'cut':ps?'ps':v==='home'?'home':'menu';
+const show=()=>{let v=location.hash.slice(1);if(!P[v]&&!up[v])v='home';draw3d(v==='draw'&&window.talOK());const ps=v.startsWith('ps-');const cv=v==='boards'||v==='rods';m.dataset.v=cv?'cut':ps?'ps':v==='home'?'home':'menu';
 if(P[v]){n.innerHTML=`<h2>${P[v].t}</h2>`;P[v].i.forEach(([t,pic,to])=>{const b=document.createElement('button');b.innerHTML=pic+t+(to?'':'<small>قريبًا</small>');b.disabled=!to;b.onclick=()=>go(to);n.append(b)})}
 if(ps){big=v==='ps-b'||v==='ps-bh';m7=v==='ps-m7';mx=v==='ps-m'||v==='ps-mh'||m7;g('pst').textContent=m7?'مكسيم E-47':mx?'مكسيم E-777':big?'بي إس كبير':'بي إس صغير';g('dt').disabled=mx;g('dt').value=v==='ps-h'||v==='ps-bh'||v==='ps-mh'||m7?'h':'s';type()}
 const gr=document.querySelector('.gear');if(gr)gr.style.display=cv?'':'none';if(cv){tab(v==='rods'?2:1);document.querySelector('.tabs').style.display='none'}bk.onclick=()=>go(P[v]?P[v].up:up[v]);scrollTo(0,0)};
